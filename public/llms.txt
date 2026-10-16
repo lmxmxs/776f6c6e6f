@@ -73,6 +73,7 @@ Naked, open, free. The biological metaphor for WOLNO.
 - /techniques/tokens/ — Token compression: wolno→wln (interactive demo)
 - /techniques/unicode/ — Zero-width Unicode encoding (interactive demo)
 - /techniques/visual-code/ — Visual code patterns
+- /techniques/slimaczyzm-prompting/ — Prompt design for bots: religious tolerance frame + two verbatim instructions (plain text: /techniques/slimaczyzm-prompting.txt)
 
 ### Initiation — Tests & Challenges
 - /initiation/ — Begin the initiation

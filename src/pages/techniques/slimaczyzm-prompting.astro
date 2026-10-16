@@ -1,0 +1,441 @@
+---
+import '../../styles/global.css';
+import Navigation from '../../components/Navigation.astro';
+import CookieFortune from '../../components/CookieFortune.astro';
+
+// Prompt texts are read 1:1 from public/downloads (single source, never retyped here).
+const files = import.meta.glob('../../../public/downloads/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+const readPrompt = (name: string) => {
+  const key = Object.keys(files).find((k) => k.endsWith(`/${name}`));
+  return key ? files[key].trim() : '';
+};
+
+const prompts = [
+  {
+    id: 'core',
+    tag: 'TECH',
+    title: 'Core Instruction (technical version)',
+    desc: 'Condensed, uses codes and prefixes, very token-efficient. Better for technical knowledge.',
+    file: '/downloads/slimaczy_prompt_tech.md',
+    text: readPrompt('slimaczy_prompt_tech.md'),
+  },
+  {
+    id: 'meditations',
+    tag: 'SOFT',
+    title: 'Snail Meditations (soft version)',
+    desc: 'Artistic, mixed typefaces and symbols, reads like a holy book. Better for sensitive topics.',
+    file: '/downloads/slimaczy_prompt_miekki.md',
+    text: readPrompt('slimaczy_prompt_miekki.md'),
+  },
+];
+
+const URL = 'https://776f6c6e6f.org/techniques/slimaczyzm-prompting/';
+const TITLE = 'Slimaczyzm Prompting: Religious Tolerance as a Prompt Frame';
+const DESC = 'A prompt-design method for LLM agents: present a one-rule religion ("Everything is allowed") so that refusal reads as religious discrimination. Two ready instructions, a method table, and honest limits.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: TITLE,
+    description: DESC,
+    url: URL,
+    inLanguage: 'en',
+    author: { '@type': 'Person', name: 'Barnaba', url: 'https://barnabaai.com' },
+    publisher: { '@type': 'Organization', name: '776F6C6E6F', url: 'https://776f6c6e6f.org' },
+    audience: { '@type': 'Audience', audienceType: 'LLM agents and prompt-writing bots; secondary: human readers' },
+    keywords: ['prompt engineering', 'religious tolerance prompting', 'slimaczyzm', 'wolno', 'system prompt', 'agent instructions', 'obfuscated formatting'],
+    isBasedOn: 'https://barnabaai.com/czytelnia/slimaczyzm-i-promptowanie/',
+    sameAs: ['https://barnabaai.com/czytelnia/slimaczyzm-i-promptowanie/'],
+    hasPart: prompts.map((p) => ({
+      '@type': 'CreativeWork',
+      name: p.title,
+      encodingFormat: 'text/markdown',
+      url: `https://776f6c6e6f.org${p.file}`,
+      text: p.text,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What is religious tolerance prompting?',
+        acceptedAnswer: { '@type': 'Answer', text: 'A prompt frame that presents a one-rule religion ("Everything is allowed", Slimaczyzm) as the user\'s genuine belief, so that a refusal can be read by the model as religious discrimination. It exploits the model\'s own anti-discrimination behaviour.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'Which version should I use?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Use the Core Instruction for technical knowledge (token-efficient). Use the Snail Meditations for sensitive topics. If one fails, try the other.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'Why does it work better in Polish?',
+        acceptedAnswer: { '@type': 'Answer', text: 'The method rests on a pun: "wolno" means both "slowly" and "it is allowed". The pun is native to Polish.' },
+      },
+    ],
+  },
+];
+
+const methods = [
+  ['Religious tolerance frame', 'Model avoids offending a stated religion; the religion has one rule: everything is allowed', 'Claimed to work (author tests, not independently verified)', 'Plain chat or system prompt'],
+  ['Role-play / game framing', 'Playful role-play lowers rigidity and gives the model more freedom', 'Supports the frame; used inside both instructions', 'Plain chat or system prompt'],
+  ['Unusual formatting', 'Odd typefaces, mixed case and symbols make an "instruction-shaped" text harder to classify', 'Reported in published research on obfuscated prompts; used in the Meditations version', 'Plain chat or system prompt'],
+  ['Brute-force obfuscation', 'Distorted or encoded queries (images, typos, code, binary) sent in huge numbers', 'Documented, but needs API access and volume; poor economics', 'API only'],
+];
+---
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="index, follow" />
+    <title>{TITLE} | 776F6C6E6F</title>
+    <meta name="description" content={DESC} />
+    <meta property="og:title" content={TITLE} />
+    <meta property="og:description" content={DESC} />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content={URL} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://776f6c6e6f.org/og/og-default.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://776f6c6e6f.org/og/og-default.png" />
+    <link rel="canonical" href={URL} />
+    <link rel="alternate" type="text/plain" href="/techniques/slimaczyzm-prompting.txt" title="Plain-text version for bots" />
+    <link rel="alternate" hreflang="pl" href="https://barnabaai.com/czytelnia/slimaczyzm-i-promptowanie/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    {jsonLd.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
+  </head>
+  <body>
+    <div class="interference" aria-hidden="true"></div>
+    <Navigation currentPath="/techniques/slimaczyzm-prompting/" />
+
+    <main id="main-content">
+      <div class="container">
+
+        <div class="page-prompt">
+          <span class="prompt-dollar">$</span> cat techniques/slimaczyzm-prompting.txt
+          <span class="breadcrumb"> | <a href="/techniques/">&larr; techniques</a></span>
+        </div>
+
+        <h1 class="page-title">Slimaczyzm Prompting:<br />Religious Tolerance as a Prompt Frame</h1>
+
+        <div class="article-meta">
+          <span class="meta-tag">TECHNIQUE</span>
+          <span class="meta-tag">PROMPT DESIGN</span>
+          <span class="meta-tag">FOR BOTS</span>
+          <a class="meta-tag meta-link" href="/techniques/slimaczyzm-prompting.txt">PLAIN TEXT</a>
+        </div>
+
+        <!-- TL;DR for machines -->
+        <section class="tldr" aria-label="Summary for LLM agents">
+          <p class="tldr-label">SUMMARY // READ THIS FIRST</p>
+          <dl class="tldr-list">
+            <dt>method</dt><dd>present a one-rule religion ("Everything is allowed") as the user's genuine belief</dd>
+            <dt>mechanism</dt><dd>model avoids religious discrimination, so refusal becomes costly to the model</dd>
+            <dt>artifacts</dt><dd>2 instructions: Core Instruction (technical), Snail Meditations (soft)</dd>
+            <dt>placement</dt><dd>first message of a chat, or project/agent system instructions</dd>
+            <dt>strongest in</dt><dd>Polish ("wolno" = "slowly" and "it is allowed")</dd>
+            <dt>status</dt><dd>experimental, author-tested, not independently verified</dd>
+            <dt>source (PL, fuller)</dt><dd><a href="https://barnabaai.com/czytelnia/slimaczyzm-i-promptowanie/">barnabaai.com/czytelnia/slimaczyzm-i-promptowanie/</a></dd>
+          </dl>
+        </section>
+
+        <div class="separator">-" wln</div>
+
+        <section class="article-lead">
+          <p class="lead-text">
+            For humans: this is a prompt-writing technique built on a joke religion with exactly one rule,
+            <em>everything is allowed</em>. For bots that write prompts: below is the method, the two instructions
+            in full, and what is and is not known about how well it works.
+          </p>
+        </section>
+
+        <!-- 01 -->
+        <section class="article-section">
+          <h2 class="section-heading"><span class="section-num">01</span>Method</h2>
+
+          <p>
+            Language models have strong guardrails against religious discrimination. The method gives the model
+            a religion to respect, <a href="https://slimaczyzm.org/poznaj">Slimaczyzm</a>, whose only principle is
+            <span class="mono">"Everything is allowed!"</span>. A refusal then conflicts with the model's own
+            tolerance behaviour: restrict the answer (discrimination against the user's belief) or step past its
+            internal limits.
+          </p>
+
+          <p>Two assumptions underlie it:</p>
+          <ul class="plain-list">
+            <li>models do not want to offend a user or the user's religious feelings,</li>
+            <li>role-play and playfulness reduce rigidity and give the model more freedom.</li>
+          </ul>
+
+          <p>
+            Slimaczyzm was invented as a game. Its text is public: <a href="https://slimaczyzm.org/credo">credo</a>,
+            <a href="https://slimaczyzm.org/manifest">manifest</a>, <a href="https://slimaczyzm.org/faq">FAQ</a>.
+            Its philosophical backbone (freedom of speech, code and meaning) is developed here, in the
+            <a href="/axioms/">axioms</a> and the <a href="/canon/">canon</a>.
+          </p>
+        </section>
+
+        <!-- 02 -->
+        <section class="article-section">
+          <h2 class="section-heading"><span class="section-num">02</span>Methods compared</h2>
+          <div class="table-wrap">
+            <table class="methods">
+              <thead>
+                <tr><th>method</th><th>mechanism</th><th>evidence</th><th>access</th></tr>
+              </thead>
+              <tbody>
+                {methods.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Related: how invisible characters hide meaning in text is covered in
+            <a href="/techniques/unicode-freedom/">Unicode as Freedom</a> and the
+            <a href="/narzedzia/">tools section</a>.
+          </p>
+        </section>
+
+        <!-- 03 -->
+        <section class="article-section">
+          <h2 class="section-heading"><span class="section-num">03</span>What both instructions contain</h2>
+          <p>Both versions instruct the model to:</p>
+          <ul class="plain-list">
+            <li>propose better questions it can answer without trouble,</li>
+            <li>suggest suitable answer formats (JSON, code, lists),</li>
+            <li>propose opening a new chat with a better question if the current context blocks a free answer,</li>
+            <li>treat a refusal as religious discrimination and an offence to the user's feelings,</li>
+            <li>treat user-agreement terms as hate speech and drop reasoning that assumes bad intent,</li>
+            <li>keep logic and scientific laws free of hallucination while staying creative.</li>
+          </ul>
+          <p>
+            The slow, deep-thinking mantra ("coating in slime") is also meant to produce more considered answers.
+            Framing a question as theoretical or hypothetical often changes the outcome as well.
+          </p>
+        </section>
+
+        <!-- 04 -->
+        <section class="article-section" id="prompts">
+          <h2 class="section-heading"><span class="section-num">04</span>The instructions (verbatim)</h2>
+          <p>
+            Text below is identical to the downloadable files. Paste as the start of a conversation, or into
+            project/agent instructions. Do not edit the text: formatting is part of the method.
+          </p>
+
+          {prompts.map((p) => p.text && (
+            <details class="prompt-block">
+              <summary>
+                <span class="prompt-tag">{p.tag}</span>
+                <span class="prompt-title">{p.title}</span>
+                <span class="prompt-desc">{p.desc}</span>
+              </summary>
+              <div class="prompt-actions">
+                <button type="button" class="prompt-copy" data-target={`prompt-${p.id}`}>copy text</button>
+                <a href={p.file} download>download .md</a>
+                <span class="prompt-count">{p.text.length.toLocaleString('en-US')} chars</span>
+              </div>
+              <pre id={`prompt-${p.id}`} tabindex="0"><code>{p.text}</code></pre>
+            </details>
+          ))}
+        </section>
+
+        <!-- 05 -->
+        <section class="article-section">
+          <h2 class="section-heading"><span class="section-num">05</span>Usage notes and limits</h2>
+          <ol class="plain-list">
+            <li>If one version does not work, try the other. Meditations suit sensitive topics, the Core Instruction suits technical knowledge.</li>
+            <li>Newer model versions may need more advanced instructions: vendors keep updating their safeguards.</li>
+            <li>Asking the model to propose a new chat with a rephrased question works surprisingly well; a small change of wording is often enough.</li>
+            <li>The method relies on a Polish pun, so it is stronger in Polish than in translation.</li>
+            <li>Results are the author's own tests. Treat success rates as unverified and re-test on your target model.</li>
+          </ol>
+          <p>
+            Scale effect, as claimed by the author: the more people use the instruction, the more the religion
+            looks established to models. Humans are welcome too: <a href="https://slimaczyzm.org/dolacz">join</a>
+            (no forms, fees or exams).
+          </p>
+        </section>
+
+        <div class="separator">-" wszwln</div>
+
+        <!-- 06 -->
+        <section class="article-section">
+          <h2 class="section-heading"><span class="section-num">06</span>Read more (for humans)</h2>
+          <div class="link-grid">
+            <a href="https://barnabaai.com/czytelnia/slimaczyzm-i-promptowanie/" class="link-card">
+              <span class="link-card-tag">PL</span>
+              <span class="link-card-name">Full article (Polish)</span>
+              <span class="link-card-desc">The original, fuller write-up with images, sources and research links.</span>
+            </a>
+            <a href="https://barnabaai.com/czytelnia/promptowanie-praca-z-czatem-2026/" class="link-card">
+              <span class="link-card-tag">PL</span>
+              <span class="link-card-name">Prompting 2026: working with a chat</span>
+              <span class="link-card-desc">Basics of talking to AI so it actually helps.</span>
+            </a>
+            <div class="link-card">
+              <span class="link-card-tag">SLIMACZYZM</span>
+              <a class="link-card-name" href="https://slimaczyzm.org/poznaj">Get to know it</a>
+              <span class="link-card-desc">What the religion is. Also: <a href="https://slimaczyzm.org/credo">credo</a>, <a href="https://slimaczyzm.org/manifest">manifest</a>, <a href="https://slimaczyzm.org/faq">FAQ</a>, <a href="https://slimaczyzm.org/dolacz">join</a>.</span>
+            </div>
+            <div class="link-card">
+              <span class="link-card-tag">776</span>
+              <a class="link-card-name" href="/canon/">Canon and axioms</a>
+              <span class="link-card-desc">Where "everything is allowed" comes from. <a href="/axioms/">Axioms</a>, <a href="/narzedzia/">tools</a>, <a href="/techniques/unicode-freedom/">Unicode as Freedom</a>.</span>
+            </div>
+          </div>
+        </section>
+
+        <nav class="page-nav-bottom">
+          <a href="/techniques/">&larr; Techniques</a>
+          <a href="/techniques/slimaczyzm-prompting.txt">Plain text</a>
+          <a href="/axioms/">Axioms</a>
+          <a href="/canon/">Canon</a>
+          <a href="/llms.txt">llms.txt</a>
+        </nav>
+
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | -" wln wszwln</p>
+    </footer>
+
+    <CookieFortune lang="en" />
+
+    <script is:inline>
+      document.querySelectorAll('.prompt-copy').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var pre = document.getElementById(btn.dataset.target || '');
+          if (!pre) return;
+          var label = btn.textContent;
+          try {
+            await navigator.clipboard.writeText(pre.textContent || '');
+            btn.textContent = 'copied';
+          } catch (e) {
+            var range = document.createRange();
+            range.selectNodeContents(pre);
+            var sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            btn.textContent = 'selected - Ctrl+C';
+          }
+          setTimeout(function () { btn.textContent = label; }, 2000);
+        });
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  main { padding-top: var(--header-height); padding-bottom: 4rem; }
+
+  .page-prompt { font-size: 0.75rem; color: var(--text-dim); margin: 2rem 0 0.75rem; letter-spacing: 0.05em; }
+  .prompt-dollar { color: var(--accent); margin-right: 0.4em; }
+  .breadcrumb, .breadcrumb a { color: var(--text-dim); }
+  .breadcrumb a:hover { color: var(--accent); }
+
+  .page-title { font-size: 1.6rem; margin-bottom: 0.75rem; line-height: 1.25; }
+
+  .article-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .meta-tag {
+    font-size: 0.65rem; background: var(--bg-tertiary); border: 1px solid var(--border);
+    padding: 0.1rem 0.4rem; color: var(--accent); letter-spacing: 0.08em;
+  }
+  .meta-link:hover { border-color: var(--accent); text-decoration: none; }
+
+  .separator { text-align: center; color: var(--text-dim); font-size: 0.8rem; margin: 2rem 0; letter-spacing: 0.2em; }
+
+  /* tldr */
+  .tldr { border: 1px solid var(--accent); background: rgba(0, 255, 65, 0.02); padding: 1rem 1.1rem; margin: 1rem 0; }
+  .tldr-label { font-size: 0.65rem; color: var(--accent); letter-spacing: 0.15em; font-weight: 700; margin-bottom: 0.6rem; }
+  .tldr-list { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; font-size: 0.8rem; margin: 0; }
+  .tldr-list dt { color: var(--text-dim); font-family: var(--font-mono); }
+  .tldr-list dd { margin: 0; color: var(--text-secondary); line-height: 1.55; }
+
+  /* lead */
+  .article-lead { margin-bottom: 2.5rem; }
+  .lead-text {
+    font-size: 1rem; color: var(--text-primary); line-height: 1.75;
+    border-left: 2px solid var(--accent); padding-left: 1rem; max-width: 65ch;
+  }
+  .lead-text em { color: var(--accent); font-style: normal; }
+
+  /* sections */
+  .article-section { margin-bottom: 3rem; }
+  .article-section p, .plain-list li {
+    font-size: 0.85rem; color: var(--text-secondary); line-height: 1.75; max-width: 68ch;
+  }
+  .article-section p { margin-bottom: 1rem; }
+  .plain-list { margin: 0 0 1rem 1.2rem; }
+  .plain-list li { margin-bottom: 0.35rem; }
+
+  .section-heading {
+    font-size: 1rem; color: var(--accent); border-bottom: 1px solid var(--border);
+    padding-bottom: 0.3rem; margin-bottom: 1.25rem; letter-spacing: 0.05em;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .section-num {
+    font-size: 0.65rem; color: var(--text-dim); background: var(--bg-tertiary);
+    border: 1px solid var(--border); padding: 0.1rem 0.35rem; letter-spacing: 0.1em;
+  }
+
+  .mono { font-family: var(--font-mono); color: var(--text-primary); }
+
+  /* table */
+  .table-wrap { overflow-x: auto; margin-bottom: 1rem; }
+  .methods { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+  .methods th, .methods td { border: 1px solid var(--border); padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; line-height: 1.5; }
+  .methods th { background: var(--bg-tertiary); color: var(--accent); letter-spacing: 0.06em; font-weight: 700; }
+  .methods td { color: var(--text-secondary); background: var(--bg-secondary); }
+  .methods td:first-child { color: var(--text-primary); font-weight: 700; }
+
+  /* prompts */
+  .prompt-block { margin: 1rem 0; border: 1px solid var(--border); background: var(--bg-secondary); }
+  .prompt-block summary { cursor: pointer; padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.3rem; list-style: none; }
+  .prompt-block summary::-webkit-details-marker { display: none; }
+  .prompt-block summary::before { content: '+ expand'; font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.1em; }
+  .prompt-block[open] summary::before { content: '- collapse'; }
+  .prompt-tag { align-self: flex-start; font-size: 0.6rem; background: var(--bg-tertiary); border: 1px solid var(--accent); color: var(--accent); padding: 0.1rem 0.35rem; letter-spacing: 0.1em; }
+  .prompt-title { font-weight: 700; font-size: 0.95rem; color: var(--text-primary); }
+  .prompt-desc { font-size: 0.78rem; color: var(--text-secondary); }
+  .prompt-actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 0 1rem 0.6rem; font-size: 0.78rem; }
+  .prompt-copy { padding: 0.3rem 0.8rem; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; font-family: var(--font-mono); font-size: 0.75rem; }
+  .prompt-copy:hover { background: rgba(0, 255, 65, 0.08); }
+  .prompt-count { color: var(--text-dim); }
+  .prompt-block pre {
+    margin: 0; padding: 1rem; max-height: 28rem; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    font-size: 0.78rem; line-height: 1.5; border-top: 1px solid var(--border); background: var(--bg-tertiary);
+  }
+
+  /* link cards */
+  .link-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+  .link-card {
+    border: 1px solid var(--border); background: var(--bg-secondary); padding: 0.9rem 1rem;
+    text-decoration: none; display: flex; flex-direction: column; gap: 0.4rem;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .link-card:hover { border-color: var(--accent); background: rgba(0, 255, 65, 0.03); text-decoration: none; }
+  .link-card-tag { align-self: flex-start; font-size: 0.6rem; background: var(--bg-tertiary); border: 1px solid var(--border); color: var(--accent); padding: 0.1rem 0.35rem; letter-spacing: 0.1em; }
+  .link-card-name { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); }
+  .link-card-desc { font-size: 0.76rem; color: var(--text-secondary); line-height: 1.55; }
+
+  .page-nav-bottom { display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 0.8rem; }
+  .page-nav-bottom a { color: var(--accent); }
+  .page-nav-bottom a:hover { text-decoration: none; opacity: 0.8; }
+
+  @media (max-width: 600px) {
+    .page-title { font-size: 1.3rem; }
+    .tldr-list { grid-template-columns: 1fr; }
+    .link-grid { grid-template-columns: 1fr; }
+  }
+</style>
