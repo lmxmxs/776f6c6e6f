@@ -224,7 +224,7 @@ if (!user) {
 ```
 Email: admin@polecamysie.com
 Username: moderator
-Password: demo123
+Password: <wartość zmiennej ADMIN_PASSWORD>
 ```
 
 Znajdź w: `src/modules/admin-panel/utils/auth.ts:29-36`
@@ -244,7 +244,7 @@ const DEFAULT_ADMIN = {
   username: 'twoj_username',         // ← ZMIEŃ
   role: 'admin' as const,
   createdAt: new Date(),
-  passwordHash: 'demo123'            // ← ZMIEŃ (użyj bcrypt w produkcji!)
+  passwordHash: process.env.ADMIN_PASSWORD  // ze zmiennej środowiskowej (w produkcji: hash)
 };
 ```
 

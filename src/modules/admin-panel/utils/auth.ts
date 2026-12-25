@@ -38,7 +38,6 @@ const LOCKOUT_DURATION = 15 * 60 * 1000; // 15 minutes
 const ATTEMPT_WINDOW = 15 * 60 * 1000; // 15 minutes
 
 // Initialize default admin user if not exists
-const DEFAULT_PASSWORD = 'krokiet';
 const DEFAULT_ADMIN = {
   id: 'admin-001',
   email: 'admin@barnaba.ai',
@@ -47,14 +46,19 @@ const DEFAULT_ADMIN = {
 };
 
 // Check and create default admin on module load
-const existingAdmin = db.getUserById(DEFAULT_ADMIN.id);
+const existingAdmin = db.getUserById(DEFAULT_ADMIN.id) || db.getUserByEmail(DEFAULT_ADMIN.email);
 if (!existingAdmin) {
+  // Outside try/catch on purpose: a missing password must not be swallowed
+  const initialPassword = process.env.ADMIN_PASSWORD;
+  if (!initialPassword) {
+    throw new Error('[AUTH] ADMIN_PASSWORD env variable is not set - cannot create the initial admin account');
+  }
   try {
     db.createUser({
       id: DEFAULT_ADMIN.id,
       email: DEFAULT_ADMIN.email,
       username: DEFAULT_ADMIN.username,
-      password_hash: hashPassword(DEFAULT_PASSWORD),
+      password_hash: hashPassword(initialPassword),
       role: DEFAULT_ADMIN.role,
     });
     console.log('[AUTH] Default admin user created');

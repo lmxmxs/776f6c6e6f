@@ -3,8 +3,8 @@
 // Admin authentication utilities
 
 import type { AstroCookies } from 'astro';
+import { createHash, timingSafeEqual } from 'crypto';
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'fraktale2024';
 const SESSION_COOKIE = 'admin_session';
 const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -14,10 +14,17 @@ interface AdminSession {
 }
 
 /**
- * Verify admin password
+ * Verify admin password (timing-safe).
+ * Throws when ADMIN_PASSWORD is missing or empty (fail-closed, checked per call).
  */
 export function verifyPassword(password: string): boolean {
-  return password === ADMIN_PASSWORD;
+  const expected = process.env.ADMIN_PASSWORD;
+  if (!expected) {
+    throw new Error('ADMIN_PASSWORD env variable is not set - admin login is disabled');
+  }
+  const a = createHash('sha256').update(password).digest();
+  const b = createHash('sha256').update(expected).digest();
+  return timingSafeEqual(a, b);
 }
 
 /**
