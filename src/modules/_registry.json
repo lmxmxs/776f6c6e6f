@@ -5,7 +5,6 @@
   "modules": [
     { "id": "core", "path": "./core", "enabled": true, "core": true, "category": "infrastructure" },
     { "id": "ui-components", "path": "./ui-components", "enabled": false, "core": true, "category": "ui" },
-    { "id": "admin-panel", "path": "./admin-panel", "enabled": false, "category": "cms" },
     { "id": "blog", "path": "./blog", "enabled": false, "category": "content" },
     { "id": "chat", "path": "./chat", "enabled": false, "category": "ai" },
     { "id": "knowledge", "path": "./knowledge", "enabled": false, "category": "ai" },

@@ -46,7 +46,6 @@
     "available": [
       { "id": "core", "version": "1.0.0", "enabled": true, "core": true, "source": "template", "category": "infrastructure" },
       { "id": "ui-components", "version": "1.0.0", "enabled": false, "core": true, "source": "shared", "category": "ui" },
-      { "id": "admin-panel", "version": "1.0.0", "enabled": false, "source": "shared", "category": "cms" },
       { "id": "blog", "version": "1.0.0", "enabled": false, "source": "shared", "category": "content" },
       { "id": "chat", "version": "1.0.0", "enabled": false, "source": "shared", "category": "ai" },
       { "id": "knowledge", "version": "1.0.0", "enabled": false, "source": "shared", "category": "ai" },

@@ -14,9 +14,9 @@ const ts = require('typescript');
 
 const WWW = fileURLToPath(new URL('../../../', import.meta.url));
 const ADMIN = 'www/src/modules/admin-panel';
-// Polecamysie is not listed: its admin panel was removed on 2026-12-24.
-const LIB_FILES = ['776f6c6e6f', 'Opatulone', 'Template'].map((s) => `${s}/${ADMIN}/lib/auth.ts`);
-const UTILS_FILES = ['776f6c6e6f', 'Template'].map((s) => `${s}/${ADMIN}/utils/auth.ts`);
+// Polecamysie and 776 are not listed: their admin panels were removed (2026-12-24, 2026-12-25).
+const LIB_FILES = ['Opatulone', 'Template'].map((s) => `${s}/${ADMIN}/lib/auth.ts`);
+const UTILS_FILES = ['Template'].map((s) => `${s}/${ADMIN}/utils/auth.ts`);
 
 const FALLBACK = /ADMIN_PASSWORD\s*(?:\|\||\?\?)\s*(['"`])(?:(?!\1).)*\1/;
 const DEFAULT_LITERAL = /DEFAULT_PASSWORD\s*=\s*(['"`])(?:(?!\1).)*\1/;
@@ -65,6 +65,40 @@ for (const [i, source] of LIB_FILES.entries()) {
       assert.equal(auth.verifyPassword(''), false);
       assert.equal(auth.verifyPassword(password), true);
     });
+  });
+}
+
+function fakeCookies(jar = new Map()) {
+  return {
+    jar,
+    get: (name) => (jar.has(name) ? { value: jar.get(name) } : undefined),
+    set: (name, value) => jar.set(name, value),
+    delete: (name) => jar.delete(name),
+  };
+}
+
+for (const [i, source] of LIB_FILES.entries()) {
+  test(`lib/auth session ${source}`, (t) => {
+    const auth = load(transpile(source, `session${i}/auth.js`));
+    const forged = JSON.stringify({ authenticated: true, expiresAt: Date.now() + 3600_000 });
+    for (const value of [forged, 'x', testPassword()]) {
+      assert.equal(auth.isAuthenticated(fakeCookies(new Map([['admin_session', value]]))), false);
+    }
+    assert.equal(auth.isAuthenticated(fakeCookies()), false);
+
+    const cookies = fakeCookies();
+    auth.createSession(cookies);
+    const token = cookies.jar.get('admin_session');
+    assert.equal(auth.isAuthenticated(cookies), true);
+
+    auth.destroySession(cookies);
+    const replay = fakeCookies(new Map([['admin_session', token]]));
+    assert.equal(auth.isAuthenticated(replay), false, 'logout must revoke the token');
+
+    auth.createSession(cookies);
+    const now = Date.now();
+    t.mock.method(Date, 'now', () => now + 25 * 3600_000);
+    assert.equal(auth.isAuthenticated(cookies), false, 'session must expire');
   });
 }
 
