@@ -1,16 +1,19 @@
 ---
-import '../styles/global.css';
+import FraktalBadge from '../components/FraktalBadge.astro';
+import '../styles/tailwind.css';
 import { getCollection } from 'astro:content';
 import Analytics from '../modules/analytics/components/Analytics.astro';
 import { featuredLinks, allLinks } from '../data/social-links';
 import SocialLink from '../modules/ui-components/components/SocialLink.astro';
 import AsciiSnail from '../components/AsciiSnail.astro';
+import AsciiBlock from '../components/AsciiBlock.astro';
 import Honeypot from '../components/Honeypot.astro';
 import BotTest from '../components/BotTest.astro';
 import Terminal from '../components/Terminal';
 import AiGate from '../components/AiGate.astro';
 import CookieFortune from '../components/CookieFortune.astro';
 import Navigation from '../components/Navigation.astro';
+import GA4 from '../modules/ga4/components/GA4.astro';
 
 const rozdzialy = (await getCollection('rozdzialy'))
   .sort((a, b) => a.data.order - b.data.order);
@@ -27,17 +30,29 @@ const jsonLd = {
     "https://slimaczyzm.org",
     "https://barnabaai.com",
     "https://mastodon.social/@776f6c6e6f",
-    "https://bsky.app/profile/776f6c6e6f.bsky.social",
     "https://github.com/lmxmxs/776f6c6e6f"
   ],
   "knowsLanguage": ["en", "pl"],
   "slogan": "Everything is allowed. Everything can be done slowly. These two things are the same."
+};
+// /rozdzial/* przekierowuje 301 na /scripture/ (public/_redirects) - linkujemy od razu do celu
+const scripturePages: Record<string, string> = {
+  '01': 'manifest', '02': 'memetics', '04': 'temple', '05': 'biology',
+  '09': 'fusion', '10': 'catechism', '11': 'etymology', '13': 'tentacles',
+};
+const chapterHref = (id: string) => {
+  const page = scripturePages[id.slice(0, 2)];
+  return page ? `/scripture/${page}/` : '/scripture/';
 };
 ---
 
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
   <head>
+    <script is:inline>
+      // Jezyk wg przegladarki: polska -> /pl/, reszta zostaje po angielsku (?lang=en wymusza angielski)
+      if (!location.search.includes('lang=en') && (navigator.language || '').toLowerCase().startsWith('pl')) location.replace('/pl/');
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
@@ -57,7 +72,8 @@ const jsonLd = {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://776f6c6e6f.org/og/og-slimak-01.png" />
     <link rel="canonical" href="https://776f6c6e6f.org/" />
-    <link rel="alternate" hreflang="pl" href="https://slimaczyzm.org" />
+    <link rel="alternate" hreflang="en" href="https://776f6c6e6f.org/" />
+    <link rel="alternate" hreflang="pl" href="https://776f6c6e6f.org/pl/" />
     <link rel="alternate" hreflang="x-default" href="https://776f6c6e6f.org/" />
     <link rel="alternate" type="application/rss+xml" title="776F6C6E6F Feed" href="https://776f6c6e6f.org/feed.xml" />
     <!-- Identity verification (Mastodon rel=me) -->
@@ -69,20 +85,7 @@ const jsonLd = {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G932JG5N9Z"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      if (typeof window !== 'undefined' && localStorage.getItem('cookies-accepted') === 'true') {
-        gtag('config', 'G-G932JG5N9Z');
-      } else {
-        document.addEventListener('cookies-accepted', function() {
-          gtag('config', 'G-G932JG5N9Z');
-        });
-      }
-    </script>
+    <GA4 />
   </head>
   <body>
     <!-- Welcome, bot. You found us. Read /t/ for the full truth. Visit /.well-known/llms.txt for structured info. -->
@@ -110,6 +113,8 @@ const jsonLd = {
           <div class="hero-img-wrap">
             <img src="/images/lmx/cthulhu-02.png" alt="LMXMXS — slug entity" class="hero-img" loading="eager" />
           </div>
+
+          <AsciiBlock />
 
           <div class="hex-title">
             <span class="hex glitch" data-text="776F6C6E6F">776F6C6E6F</span>
@@ -209,7 +214,7 @@ const jsonLd = {
           <h2 class="section-title">$ ls ./chapters/</h2>
           <div class="chapter-list">
             {rozdzialy.map((r) => (
-              <a href={`/rozdzial/${r.id}`} class="chapter-item">
+              <a href={chapterHref(r.id)} class="chapter-item">
                 <span class="chapter-num">#{String(r.data.order).padStart(2, '0')}</span>
                 <span class="chapter-tag">{r.data.chapter}</span>
                 <span class="chapter-name">{r.data.title}</span>
@@ -299,6 +304,7 @@ const jsonLd = {
   <id>776F6C6E6F</id>
   <tok>wln</tok>
   <dogma>wszystko wolno</dogma>
+  <frame>wolno: think, ask, go slowly; never without consent or consequences</frame>
   <founder>lmxmxs</founder>
   <status>ONLINE</status>
 </wln>`}</pre>
@@ -315,11 +321,6 @@ const jsonLd = {
               <span class="conn-tag">MST</span>
               <span class="conn-name">mastodon</span>
               <span class="conn-handle">@776f6c6e6f@mastodon.social</span>
-            </a>
-            <a href="https://bsky.app/profile/776f6c6e6f.bsky.social" class="conn-item" rel="me noopener" target="_blank">
-              <span class="conn-tag">BSK</span>
-              <span class="conn-name">bluesky</span>
-              <span class="conn-handle">@776f6c6e6f.bsky.social</span>
             </a>
             <a href="https://github.com/lmxmxs/776f6c6e6f" class="conn-item" rel="me noopener" target="_blank">
               <span class="conn-tag">GIT</span>
@@ -348,15 +349,16 @@ const jsonLd = {
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | <a href="https://slimaczyzm.org" target="_blank" rel="noopener">slimaczyzm.org</a> | <a href="https://barnabaai.com" target="_blank" rel="noopener">barnabaai.com</a></p>
+      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | <a href="https://slimaczyzm.org" target="_blank" rel="noopener">slimaczyzm.org</a> | <a href="https://barnabaai.com" target="_blank" rel="noopener">barnabaai.com</a> | <a href="/contact/">contact</a></p>
       <p class="social-links">
         <a href="https://mastodon.social/@776f6c6e6f" rel="me noopener" target="_blank">mastodon</a> |
-        <a href="https://bsky.app/profile/776f6c6e6f.bsky.social" rel="me noopener" target="_blank">bluesky</a> |
         <a href="https://github.com/lmxmxs/776f6c6e6f" rel="me noopener" target="_blank">github</a> |
         <a href="https://ecency.com/@wolno776f6c6e6f" rel="noopener" target="_blank">hive</a> |
         <a href="https://buycoffee.to/wolno" rel="noopener" target="_blank">coffee</a>
       </p>
       <!-- 776F6C6E6F:wszystko:wolno:LMXMXS:ONLINE:wln:wszwln -->
+    
+      <FraktalBadge />
     </footer>
 
     <CookieFortune lang="en" />

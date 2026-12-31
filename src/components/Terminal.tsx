@@ -309,6 +309,7 @@ export default function Terminal() {
             ref={inputRef}
             type="text"
             className="terminal-input"
+            aria-label="Terminal command"
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyDown}

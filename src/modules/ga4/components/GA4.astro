@@ -1,0 +1,176 @@
+---
+/**
+ * Fraktal GA4 - Google Analytics 4 z Consent Mode v2 (jedno zrodlo dla wszystkich stron).
+ * Wstaw raz w <head> layoutu: <GA4 />   (ID z PUBLIC_GA_ID albo prop gaId)
+ *
+ * Props:
+ *   gaId        - Measurement ID (G-XXXXXXXXXX). Domyslnie import.meta.env.PUBLIC_GA_ID.
+ *                 Pusty/niepoprawny -> komponent nic nie renderuje (strona dziala jak dotad).
+ *   mode        - 'basic' (domyslnie): gtag.js laduje sie DOPIERO po zgodzie analytics.
+ *                 'advanced': gtag.js laduje sie od razu, ale analytics_storage=denied
+ *                 (cookieless pingi; wymaga zapisu w polityce prywatnosci).
+ *   consentKeys - klucze localStorage, w ktorych baner zapisuje zgode ({analytics:true} lub 'true').
+ *
+ * Zgoda (Consent Mode v2): ad_storage, ad_user_data, ad_personalization, analytics_storage
+ * domyslnie 'denied'. Aktualizacja do 'granted' (analytics_storage) gdy: zapisana zgoda w
+ * localStorage, zdarzenie banera (fraktal:consent | fraktal:analytics-consent |
+ * cookie-consent-updated | cookies-accepted) albo zapis klucza z consentKeys (hook na setItem,
+ * wiec stare banery nie wymagaja zmian). Reklamowe sygnaly zostaja zawsze 'denied'.
+ *
+ * Zdarzenia standardowe (tylko po zgodzie):
+ *   [data-ga-event="nazwa"] + opcjonalnie data-ga-params='{"k":"v"}'  -> klik
+ *   <form>                                                            -> generate_lead (form_id)
+ *   a[href^=mailto:|tel:]                                             -> contact_click
+ *   window.fraktalTrack(nazwa, params)  -> reczne (begin_checkout, purchase, ...)
+ */
+interface Props {
+  gaId?: string;
+  mode?: 'basic' | 'advanced';
+  consentKeys?: string[];
+  debug?: boolean;
+}
+
+const envId = (import.meta.env.PUBLIC_GA_ID ?? '').toString().trim();
+const {
+  gaId = envId,
+  mode = 'advanced',  // decyzja usera 2026-10-28: licz ruch bez zgody (cookieless pingi)
+  consentKeys = ['fraktal-consent', 'cookie-consent'], // 776: bez 'cookies-accepted' (stary baner nie mowil o GA)
+  debug = false,
+} = Astro.props;
+
+const valid = /^G-[A-Z0-9]{6,}$/.test(gaId);
+---
+
+{valid && (
+  <script is:inline define:vars={{ gaId, mode, consentKeys, debug }}>
+  (function () {
+    if (window.__fraktalGA4) return;
+    window.__fraktalGA4 = true;
+    var granted = false, loaded = false;
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    window.gtag = window.gtag || gtag;
+
+    gtag('consent', 'default', {
+      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+      analytics_storage: 'denied', wait_for_update: 500
+    });
+    gtag('set', 'url_passthrough', false);
+
+    function load() {
+      if (loaded) return;
+      loaded = true;
+      gtag('js', new Date());
+      gtag('config', gaId, { anonymize_ip: true, debug_mode: !!debug });
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
+      document.head.appendChild(s);
+    }
+
+    function grant() {
+      if (granted) return;
+      granted = true;
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+      load();
+    }
+
+    function revoke() {
+      if (!granted) return;
+      granted = false;
+      gtag('consent', 'update', { analytics_storage: 'denied' });
+    }
+
+    function parse(raw) {
+      if (raw === null || raw === undefined) return null;
+      if (raw === 'true' || raw === 'granted') return true;
+      if (raw === 'false' || raw === 'denied') return false;
+      try {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object' && 'analytics' in o) return o.analytics === true;
+        if (o === true) return true;
+      } catch (e) {}
+      return null;
+    }
+
+    function readStored() {
+      try {
+        for (var i = 0; i < consentKeys.length; i++) {
+          var v = parse(localStorage.getItem(consentKeys[i]));
+          if (v === true) return true;
+          if (v === false) return false;
+        }
+        // baner 112358: klucz z sufiksem strony
+        for (var j = 0; j < localStorage.length; j++) {
+          var k = localStorage.key(j);
+          if (k && k.indexOf('cookie-consent') === 0) {
+            var w = parse(localStorage.getItem(k));
+            if (w === true) return true;
+            if (w === false) return false;
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function apply() {
+      var v = readStored();
+      if (v === true) grant(); else if (v === false) revoke();
+    }
+
+    if (mode === 'advanced') load();
+    apply();
+
+    // stare banery: zapis klucza zgody w tej samej karcie nie wywoluje 'storage'
+    try {
+      var orig = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        orig.apply(this, arguments);
+        if (this === window.localStorage && typeof k === 'string' &&
+            (consentKeys.indexOf(k) !== -1 || k.indexOf('cookie-consent') === 0)) apply();
+      };
+    } catch (e) {}
+    window.addEventListener('storage', apply);
+    ['fraktal:consent', 'fraktal:analytics-consent', 'cookie-consent-updated', 'cookies-accepted']
+      .forEach(function (n) {
+        window.addEventListener(n, function (e) {
+          if (e && e.detail && e.detail.analytics === false) revoke(); else apply();
+          if (n === 'cookies-accepted' || (e && e.detail && e.detail.analytics === true)) grant();
+        });
+        document.addEventListener(n, function (e) {
+          if (e && e.detail && e.detail.analytics === false) revoke(); else apply();
+          if (n === 'cookies-accepted' || (e && e.detail && e.detail.analytics === true)) grant();
+        });
+      });
+
+    window.fraktalTrack = function (name, params) {
+      if (!granted || !name) return;
+      gtag('event', String(name), params || {});
+    };
+
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-ga-event],a[href^="mailto:"],a[href^="tel:"]') : null;
+      if (!t) return;
+      if (t.hasAttribute('data-ga-event')) {
+        var p = {};
+        try { p = JSON.parse(t.getAttribute('data-ga-params') || '{}'); } catch (x) {}
+        window.fraktalTrack(t.getAttribute('data-ga-event'), p);
+      } else {
+        window.fraktalTrack('contact_click', {
+          method: t.getAttribute('href').indexOf('tel:') === 0 ? 'tel' : 'email',
+          page_path: location.pathname
+        });
+      }
+    }, true);
+
+    document.addEventListener('submit', function (e) {
+      var f = e.target;
+      if (!f || f.hasAttribute('data-ga-ignore')) return;
+      window.fraktalTrack('generate_lead', {
+        form_id: f.id || f.getAttribute('name') || f.getAttribute('action') || 'form',
+        page_path: location.pathname
+      });
+    }, true);
+  })();
+  </script>
+)}

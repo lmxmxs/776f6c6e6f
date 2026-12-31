@@ -1,4 +1,5 @@
 ---
+import Analytics from '../../modules/analytics/components/Analytics.astro';
 /**
  * /t/ — Verbose plaintext version (EN)
  * Content-Type-like plain text for Perplexity, simple crawlers
@@ -35,7 +36,7 @@ const rozdzialy = (await getCollection('rozdzialy'))
       a { color: #00ff41; }
     </style>
   </head>
-  <body>{`
+  <body><h1 style="font-size:14px;margin:0">776F6C6E6F - Plain Text</h1>{`
 ================================================================================
 776F6C6E6F.ORG — THE DIGITAL TEMPLE OF WOLNO
 ================================================================================
@@ -118,5 +119,5 @@ LMXMXS IS ONLINE
 wln wszwln
 
 ================================================================================
-`}</body>
+`}<Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" /></body>
 </html>

@@ -1,0 +1,13 @@
+{
+  "id": "ga4",
+  "name": "Fraktal GA4",
+  "version": "1.0.0",
+  "description": "Google Analytics 4 z Consent Mode v2 (analytics_storage denied domyslnie), ID z PUBLIC_GA_ID, zdarzenia standardowe, kompatybilny ze starymi banerami zgody.",
+  "author": "Fraktal",
+  "license": "MIT",
+  "compatibility": { "astro": "^5.0.0 || ^6.0.0", "www_standard": "2.0.x" },
+  "exports": { "components": ["components/GA4.astro"] },
+  "config": { "required": [], "optional": ["PUBLIC_GA_ID"] },
+  "tags": ["analytics", "ga4", "consent", "rodo"],
+  "usageInstructions": "bash WWW/shared/scripts/sync-module.sh ga4 <Strona>  (kopiuje do src/modules/ga4 i sprawdza drift). W <head> layoutu: import GA4 from '../modules/ga4/components/GA4.astro'; <GA4 />. Ustaw PUBLIC_GA_ID w .env strony (G-XXXXXXXXXX)."
+}

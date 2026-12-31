@@ -44,8 +44,45 @@ export function aggregateStats(entries: AnalyticsEntry[], from?: string, to?: st
   const botMap = new Map<string, { visits: number; type: VisitorType }>();
   const typeMap = new Map<VisitorType, number>();
   const visitors = new Set<string>();
+  const humans = new Set<string>();
+  let humanViews = 0;
+  let views = 0;
+
+  // Potwierdzenie z przegladarki (kind 'confirm') nie jest druga odslona: gdy ten sam gosc ma tego dnia
+  // wpis serwerowy tej samej sciezki, potwierdzenie tylko dowodzi, ze to przegladarka czlowieka.
+  const day = (e: AnalyticsEntry) => (e.timestamp || '').slice(0, 10);
+  const BOTS = ['ai_bot', 'search_bot', 'social_bot', 'seo_bot', 'scraper', 'junk_bot', 'own'];
+  const serverViews = new Map<string, number>();
+  const confirmed = new Set<string>();
+  // Sygnal ruchu na stronie (kind 'act') nie jest odslona: tylko dowodzi czlowieka.
+  const acts = entries.filter((e) => e.kind === 'act');
+  entries = entries.filter((e) => e.kind !== 'act');
+  for (const e of acts) {
+    if (!BOTS.includes(e.visitor_type)) confirmed.add(e.visitor_id + '|' + day(e));
+  }
+  for (const e of entries) {
+    if (e.kind === 'confirm') {
+      if (!BOTS.includes(e.visitor_type) && e.screen && e.screen !== '800x600') confirmed.add(e.visitor_id + '|' + day(e));
+    } else {
+      const k = e.visitor_id + '|' + day(e) + '|' + e.path;
+      serverViews.set(k, (serverViews.get(k) || 0) + 1);
+    }
+  }
 
   for (const e of entries) {
+    if (e.kind === 'confirm') {
+      const k = e.visitor_id + '|' + day(e) + '|' + e.path;
+      const left = serverViews.get(k) || 0;
+      if (left > 0) {
+        serverViews.set(k, left - 1);
+        continue;
+      }
+    }
+    views++;
+    if (confirmed.has(e.visitor_id + '|' + day(e)) && !BOTS.includes(e.visitor_type)) {
+      humans.add(e.visitor_id + '|' + day(e));
+      humanViews++;
+    }
     pageMap.set(e.path, (pageMap.get(e.path) || 0) + 1);
 
     if (e.referrer) {
@@ -78,7 +115,9 @@ export function aggregateStats(entries: AnalyticsEntry[], from?: string, to?: st
       .slice(0, 20);
 
   return {
-    totalPageViews: entries.length,
+    totalPageViews: views,
+    humanVisitors: humans.size,
+    humanViews,
     uniqueVisitors: visitors.size,
     topPages: sortMap(pageMap).map(([path, views]) => ({ path, views })),
     topReferrers: sortMap(referrerMap).map(([referrer, count]) => ({ referrer, count })),

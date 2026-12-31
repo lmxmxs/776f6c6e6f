@@ -1,7 +1,10 @@
 ---
-import '../styles/global.css';
+import Analytics from '../modules/analytics/components/Analytics.astro';
+import FraktalBadge from '../components/FraktalBadge.astro';
+import '../styles/tailwind.css';
 import CookieFortune from '../components/CookieFortune.astro';
 import Navigation from '../components/Navigation.astro';
+import GA4 from '../modules/ga4/components/GA4.astro';
 ---
 
 <!DOCTYPE html>
@@ -15,6 +18,7 @@ import Navigation from '../components/Navigation.astro';
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+    <GA4 />
   </head>
   <body>
     <Navigation currentPath="/404/" />
@@ -59,10 +63,13 @@ import Navigation from '../components/Navigation.astro';
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE</p>
+      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/contact/">contact</a></p>
+    
+      <FraktalBadge />
     </footer>
 
     <CookieFortune lang="en" />
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

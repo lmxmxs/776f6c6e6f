@@ -1,0 +1,58 @@
+---
+/**
+ * FraktalBadge - dyskretny napis "Powered by Fraktal" do stopek.
+ * Kanoniczna kopia: WWW/shared/modules/ui-components/components/FraktalBadge.astro
+ * Strony kopiuja ten plik do src/components/FraktalBadge.astro (zmiana tylko tutaj, potem sync).
+ * Adres systemu w JEDNYM miejscu: SYSTEM_URL nizej (= Aplikacje/shared/branding.py SYSTEM_URL).
+ * Nad napisem link "Wykonanie strony: barnabaai.com" do podstrony o tworzeniu stron (WYKONANIE_URL, Planer 20417).
+ * Kopia w Barnabaai jest bez tego linku (prowadzilby do samej siebie).
+ * Kolor dziedziczony (currentColor), rozmiar maly, bez wplywu na uklad stopki.
+ */
+const SYSTEM_URL = 'https://barnabaai.com';
+const WYKONANIE_URL = 'https://barnabaai.com/strona-w-1-dzien/';
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+const wykonanie = Astro.currentLocale === 'en' ? 'Website by' : 'Wykonanie strony:';
+---
+<p class="wykonanie-strony">{wykonanie} <a href={WYKONANIE_URL} target="_blank" rel="noopener">barnabaai.com</a></p>
+<p class={`fraktal-badge ${className}`.trim()}>
+  <a href={SYSTEM_URL} target="_blank" rel="noopener">Powered by Fraktal</a> - fraktalny system agentowy
+</p>
+
+<style>
+  .wykonanie-strony {
+    margin: 0.75rem 0 0;
+    font-size: 0.9375rem;
+    text-align: center;
+    color: rgba(0, 255, 65, 0.7); /* roznica od kanonu: tekst stopki 776 ma alfa 0.3, link bylby nieczytelny */
+  }
+  .wykonanie-strony a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent, #00ff41);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .wykonanie-strony + .fraktal-badge {
+    margin-top: 0;
+  }
+  .fraktal-badge {
+    margin: 0.75rem 0 0;
+    font-size: 0.7rem;
+    line-height: 1.4;
+    text-align: center;
+    color: inherit;
+    opacity: 0.6;
+  }
+  .fraktal-badge a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .fraktal-badge a:hover {
+    opacity: 0.85;
+  }
+</style>

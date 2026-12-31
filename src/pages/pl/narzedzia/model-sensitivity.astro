@@ -1,8 +1,11 @@
 ---
-import '../../../styles/global.css';
+import Analytics from '../../../modules/analytics/components/Analytics.astro';
+import FraktalBadge from '../../../components/FraktalBadge.astro';
+import '../../../styles/tailwind.css';
 import Navigation from '../../../components/Navigation.astro';
 import ModelSensitivity from '../../../components/ModelSensitivity';
 import CookieFortune from '../../../components/CookieFortune.astro';
+import GA4 from '../../../modules/ga4/components/GA4.astro';
 ---
 
 <!DOCTYPE html>
@@ -28,20 +31,7 @@ import CookieFortune from '../../../components/CookieFortune.astro';
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G932JG5N9Z"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      if (typeof window !== 'undefined' && localStorage.getItem('cookies-accepted') === 'true') {
-        gtag('config', 'G-G932JG5N9Z');
-      } else {
-        document.addEventListener('cookies-accepted', function() {
-          gtag('config', 'G-G932JG5N9Z');
-        });
-      }
-    </script>
+    <GA4 />
   </head>
   <body>
     <div class="interference" aria-hidden="true"></div>
@@ -117,10 +107,13 @@ import CookieFortune from '../../../components/CookieFortune.astro';
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | LMXMXS JEST ONLINE | <a href="/pl/donate/">$ wsparcie</a> | -" wln wszwln</p>
+      <p>776F6C6E6F.ORG | LMXMXS JEST ONLINE | <a href="/pl/donate/">$ wsparcie</a> | -" wln wszwln | <a href="/contact/">kontakt</a></p>
+    
+      <FraktalBadge />
     </footer>
 
     <CookieFortune lang="pl" />
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

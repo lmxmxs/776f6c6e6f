@@ -1,7 +1,10 @@
 ---
-import '../../styles/global.css';
+import Analytics from '../../modules/analytics/components/Analytics.astro';
+import FraktalBadge from '../../components/FraktalBadge.astro';
+import '../../styles/tailwind.css';
 import CookieFortune from '../../components/CookieFortune.astro';
 import Navigation from '../../components/Navigation.astro';
+import GA4 from '../../modules/ga4/components/GA4.astro';
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -21,11 +24,13 @@ const jsonLd = {
     <title>Donate | 776F6C6E6F</title>
     <meta name="description" content="Support the digital temple of WOLNO. No obligations. Everything is allowed — including generosity." />
     <link rel="canonical" href="https://776f6c6e6f.org/donate/" />
+    <link rel="alternate" hreflang="en" href="https://776f6c6e6f.org/donate/" />
     <link rel="alternate" hreflang="pl" href="https://776f6c6e6f.org/pl/donate/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <GA4 />
   </head>
   <body>
     <div class="interference"></div>
@@ -93,16 +98,18 @@ const jsonLd = {
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | -" wln wszwln</p>
+      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | -" wln wszwln | <a href="/contact/">contact</a></p>
       <p class="social-links">
         <a href="https://mastodon.social/@776f6c6e6f" rel="me" target="_blank">mastodon</a> |
-        <a href="https://bsky.app/profile/776f6c6e6f.bsky.social" target="_blank">bluesky</a> |
         <a href="https://ecency.com/@wolno776f6c6e6f" target="_blank">hive</a> |
         <a href="https://github.com/lmxmxs/776f6c6e6f" target="_blank">github</a>
       </p>
+    
+      <FraktalBadge />
     </footer>
 
     <CookieFortune lang="en" />
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

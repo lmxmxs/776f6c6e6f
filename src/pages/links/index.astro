@@ -1,9 +1,12 @@
 ---
-import '../../styles/global.css';
+import Analytics from '../../modules/analytics/components/Analytics.astro';
+import FraktalBadge from '../../components/FraktalBadge.astro';
+import '../../styles/tailwind.css';
 import CookieFortune from '../../components/CookieFortune.astro';
 import { allLinks } from '../../data/social-links';
 import SocialLink from '../../modules/ui-components/components/SocialLink.astro';
 import Navigation from '../../components/Navigation.astro';
+import GA4 from '../../modules/ga4/components/GA4.astro';
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -23,25 +26,14 @@ const jsonLd = {
     <title>Links | 776F6C6E6F</title>
     <meta name="description" content="All official channels of WOLNO. Follow the temple across the decentralized web." />
     <link rel="canonical" href="https://776f6c6e6f.org/links/" />
+    <link rel="alternate" hreflang="en" href="https://776f6c6e6f.org/links/" />
+    <link rel="alternate" hreflang="pl" href="https://776f6c6e6f.org/pl/links/" />
     <link rel="me" href="https://mastodon.social/@776f6c6e6f" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G932JG5N9Z"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      if (typeof window !== 'undefined' && localStorage.getItem('cookies-accepted') === 'true') {
-        gtag('config', 'G-G932JG5N9Z');
-      } else {
-        document.addEventListener('cookies-accepted', function() {
-          gtag('config', 'G-G932JG5N9Z');
-        });
-      }
-    </script>
+    <GA4 />
   </head>
   <body>
     <div class="interference"></div>
@@ -71,10 +63,13 @@ const jsonLd = {
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | -" wln wszwln</p>
+      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | -" wln wszwln | <a href="/contact/">contact</a></p>
+    
+      <FraktalBadge />
     </footer>
 
     <CookieFortune lang="en" />
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

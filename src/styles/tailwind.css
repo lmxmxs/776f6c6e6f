@@ -1,0 +1,11 @@
+/* Tailwind 4 (zamiast @astrojs/tailwind, niekompatybilnego z Astro 7).
+   Strona 776f6c6e6f ma wlasne klasy CSS i w v5 dostawala tylko @tailwind base (preflight),
+   bez utilities. Zachowujemy to samo: theme + preflight, BEZ utilities.css.
+   Pelny `@import "tailwindcss"` generowal utilities (.container, .hidden, .block, .fixed...)
+   nadpisujace wlasne reguly (np. .container max-width 900px). */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+
+/* global.css w warstwie base (po preflight, wiec jego reguly wygrywaja z preflight). */
+@import "./global.css" layer(base);

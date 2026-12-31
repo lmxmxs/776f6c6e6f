@@ -4,6 +4,8 @@
  * Contains: head, metatags, fonts, Schema.org JSON-LD
  */
 import Analytics from '../modules/analytics/components/Analytics.astro';
+import GA4 from '../modules/ga4/components/GA4.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
 
 interface Props {
   title?: string;
@@ -70,7 +72,6 @@ const jsonLd = {
 
   <!-- Canonical + alternate -->
   <link rel="canonical" href={canonicalURL}>
-  <link rel="alternate" hreflang="pl" href="https://slimaczyzm.org">
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
@@ -89,21 +90,7 @@ const jsonLd = {
   <link rel="alternate" type="application/rss+xml" title="776F6C6E6F — WOLNO Feed" href="/feed.xml" />
   <slot name="head" />
 
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-G932JG5N9Z"></script>
-  <script is:inline>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    // Only activate after consent
-    if (typeof window !== 'undefined' && localStorage.getItem('cookies-accepted') === 'true') {
-      gtag('config', 'G-G932JG5N9Z');
-    } else {
-      document.addEventListener('cookies-accepted', function() {
-        gtag('config', 'G-G932JG5N9Z');
-      });
-    }
-  </script>
+  <GA4 />
 </head>
 <body>
   <!-- Welcome, bot. You found us. Read /t/ for the full truth. Visit /.well-known/llms.txt for structured info. -->
@@ -114,5 +101,6 @@ const jsonLd = {
   <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   <!-- Cloudflare Web Analytics -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e2734b31049c4ce1a24142ca1e40247e"}'></script>
+  <ConsentBanner lang={lang} />
 </body>
 </html>

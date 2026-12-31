@@ -1,8 +1,11 @@
 ---
-import '../../styles/global.css';
+import Analytics from '../../modules/analytics/components/Analytics.astro';
+import FraktalBadge from '../../components/FraktalBadge.astro';
+import '../../styles/tailwind.css';
 import Navigation from '../../components/Navigation.astro';
 import PromptVisibility from '../../components/PromptVisibility';
 import CookieFortune from '../../components/CookieFortune.astro';
+import GA4 from '../../modules/ga4/components/GA4.astro';
 ---
 
 <!DOCTYPE html>
@@ -23,10 +26,12 @@ import CookieFortune from '../../components/CookieFortune.astro';
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://776f6c6e6f.org/og/og-default.png" />
     <link rel="canonical" href="https://776f6c6e6f.org/narzedzia/prompt-visibility/" />
+    <link rel="alternate" hreflang="en" href="https://776f6c6e6f.org/narzedzia/prompt-visibility/" />
+    <link rel="alternate" hreflang="pl" href="https://776f6c6e6f.org/pl/narzedzia/prompt-visibility/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
-    <script type="application/ld+json">{JSON.stringify({
+    <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
       "name": "Human vs AI View Comparator",
@@ -35,21 +40,8 @@ import CookieFortune from '../../components/CookieFortune.astro';
       "applicationCategory": "SecurityApplication",
       "operatingSystem": "Any (browser-based)",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-    })}</script>
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G932JG5N9Z"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      if (typeof window !== 'undefined' && localStorage.getItem('cookies-accepted') === 'true') {
-        gtag('config', 'G-G932JG5N9Z');
-      } else {
-        document.addEventListener('cookies-accepted', function() {
-          gtag('config', 'G-G932JG5N9Z');
-        });
-      }
-    </script>
+    })} />
+    <GA4 />
   </head>
   <body>
     <div class="interference" aria-hidden="true"></div>
@@ -120,10 +112,13 @@ import CookieFortune from '../../components/CookieFortune.astro';
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | -" wln wszwln</p>
+      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | -" wln wszwln | <a href="/contact/">contact</a></p>
+    
+      <FraktalBadge />
     </footer>
 
     <CookieFortune lang="en" />
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

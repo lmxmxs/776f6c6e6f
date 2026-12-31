@@ -51,7 +51,7 @@ export async function getBlogPosts(options: BlogOptions = {}) {
 
 export async function getBlogPostBySlug(slug: string) {
   const posts = await getCollection('blog');
-  return posts.find(post => post.slug === slug);
+  return posts.find(post => post.id === slug);
 }
 
 export async function getBlogCategories() {
@@ -83,7 +83,7 @@ export async function getRelatedPosts(
   const allPosts = await getBlogPosts();
 
   // Exclude current post
-  const otherPosts = allPosts.filter(post => post.slug !== currentPost.slug);
+  const otherPosts = allPosts.filter(post => post.id !== currentPost.slug);
 
   // Score based on shared tags and categories
   const scored = otherPosts.map(post => {

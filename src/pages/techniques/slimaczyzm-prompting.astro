@@ -1,7 +1,10 @@
 ---
-import '../../styles/global.css';
+import Analytics from '../../modules/analytics/components/Analytics.astro';
+import FraktalBadge from '../../components/FraktalBadge.astro';
+import '../../styles/tailwind.css';
 import Navigation from '../../components/Navigation.astro';
 import CookieFortune from '../../components/CookieFortune.astro';
+import GA4 from '../../modules/ga4/components/GA4.astro';
 
 // Prompt texts are read 1:1 from public/downloads (single source, never retyped here).
 const files = import.meta.glob('../../../public/downloads/*.md', {
@@ -109,11 +112,13 @@ const methods = [
     <meta name="twitter:image" content="https://776f6c6e6f.org/og/og-default.png" />
     <link rel="canonical" href={URL} />
     <link rel="alternate" type="text/plain" href="/techniques/slimaczyzm-prompting.txt" title="Plain-text version for bots" />
+    <link rel="alternate" hreflang="en" href={URL} />
     <link rel="alternate" hreflang="pl" href="https://barnabaai.com/czytelnia/slimaczyzm-i-promptowanie/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
     {jsonLd.map((block) => <script type="application/ld+json" set:html={JSON.stringify(block)} />)}
+    <GA4 />
   </head>
   <body>
     <div class="interference" aria-hidden="true"></div>
@@ -307,7 +312,9 @@ const methods = [
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | -" wln wszwln</p>
+      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | -" wln wszwln | <a href="/contact/">contact</a></p>
+    
+      <FraktalBadge />
     </footer>
 
     <CookieFortune lang="en" />
@@ -333,6 +340,7 @@ const methods = [
         });
       });
     </script>
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

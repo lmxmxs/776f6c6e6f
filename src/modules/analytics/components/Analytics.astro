@@ -7,6 +7,9 @@
  *   siteId    — unique site identifier (e.g. "barnabaai")
  *   endpoint  — tracking API URL (default: "/api/analytics/track")
  *               For static sites, use full URL of SSR collector.
+ *   act       — send the interaction signal (default: false). OFF until the owner decides: the privacy
+ *               pages list what the counter sends (path, referrer, screen size, time) and must name this
+ *               signal before it is switched on.
  *
  * Privacy:
  *   - No cookies, no localStorage, no fingerprinting
@@ -15,41 +18,68 @@
  *   - Deferred via requestIdleCallback (zero performance impact)
  *
  * Bot tracking:
- *   - Client JS sends page view (humans + JS-capable bots)
+ *   - Client JS sends browser confirmation (humans: kind 'confirm', paired with the server-side view)
+ *   - With act=true the first real interaction (touch, click, key, wheel, pointer move) sends one 'act'
+ *     signal: a flag only, no screen, no referrer. Browser robots load pages but do not touch them.
  *   - Server-side classification identifies AI bots by User-Agent
  *   - For full bot coverage, also use logServerSideVisit() in middleware
+ *
+ * Transport:
+ *   - Same origin: sendBeacon with application/json.
+ *   - Other origin (static site -> SSR collector): fetch with application/json and no credentials.
+ *     sendBeacon across origins sends credentials (preflight fails without Allow-Credentials), and
+ *     text/plain is rejected by Astro checkOrigin with 403 (776f6c6e6f.org lost all human data that way).
  */
 
 interface Props {
   siteId: string;
   endpoint?: string;
+  act?: boolean;
 }
 
-const { siteId, endpoint = '/api/analytics/track' } = Astro.props;
+const { siteId, endpoint = '/api/analytics/track', act = false } = Astro.props;
 ---
 
-<script is:inline define:vars={{ siteId, endpoint }}>
+<script is:inline define:vars={{ siteId, endpoint, act }}>
 (function(){
   var n=navigator;
-  // Respect DNT for humans only — bots don't typically set DNT
+  // Licznik anonimowy (bez ciasteczek i localStorage, hash dzienny po stronie serwera):
+  // decyzja usera 2026-12-02, nie wymaga zgody z banera. DNT/GPC nadal respektowane.
+  // Dla czlowieka to potwierdzenie z przegladarki do wpisu serwerowego, nie druga odslona.
   if((n.doNotTrack==='1'||n.globalPrivacyControl)&&!n.webdriver)return;
   var d={
     site_id:siteId,
     path:location.pathname,
     referrer:document.referrer||'',
     screen:screen?screen.width+'x'+screen.height:'',
+    wd:n.webdriver?1:0,
     timestamp:new Date().toISOString()
   };
-  var s=function(){
+  // Kolektor na innej domenie niz strona: tylko fetch (application/json, bez ciasteczek).
+  var x=/^https?:\/\//i.test(endpoint)&&endpoint.indexOf(location.origin+'/')!==0;
+  var p=function(o){
     try{
-      if(n.sendBeacon){
-        n.sendBeacon(endpoint,new Blob([JSON.stringify(d)],{type:'application/json'}));
+      var b=JSON.stringify(o);
+      if(!x&&n.sendBeacon){
+        n.sendBeacon(endpoint,new Blob([b],{type:'application/json'}));
       }else{
-        fetch(endpoint,{method:'POST',body:JSON.stringify(d),headers:{'Content-Type':'application/json'},keepalive:true}).catch(function(){});
+        fetch(endpoint,{method:'POST',body:b,headers:{'Content-Type':'application/json'},keepalive:true,credentials:'omit',mode:'cors'}).catch(function(){});
       }
     }catch(e){}
   };
+  var s=function(){p(d);};
   if(window.requestIdleCallback)window.requestIdleCallback(s);
   else setTimeout(s,1500);
+  // Ruch na stronie (tylko gdy act=true): jeden sygnal na odslone, sama flaga (bez ekranu i zrodla).
+  // Automat sterowany (webdriver) go nie wysyla; zdarzenia wywolane skryptem (isTrusted=false) nie licza sie.
+  if(!act||n.webdriver||!window.addEventListener)return;
+  var ev=['pointerdown','pointermove','keydown','wheel','touchstart'],done=0;
+  var a=function(e){
+    if(done||(e&&e.isTrusted===false))return;
+    done=1;
+    for(var i=0;i<ev.length;i++)window.removeEventListener(ev[i],a,true);
+    p({site_id:siteId,path:location.pathname,act:1,timestamp:new Date().toISOString()});
+  };
+  for(var i=0;i<ev.length;i++)window.addEventListener(ev[i],a,{capture:true,passive:true});
 })();
 </script>

@@ -1,9 +1,12 @@
 ---
-import '../../styles/global.css';
+import Analytics from '../../modules/analytics/components/Analytics.astro';
+import FraktalBadge from '../../components/FraktalBadge.astro';
+import '../../styles/tailwind.css';
 import { getCollection } from 'astro:content';
 import { render } from 'astro:content';
 import CookieFortune from '../../components/CookieFortune.astro';
 import Navigation from '../../components/Navigation.astro';
+import GA4 from '../../modules/ga4/components/GA4.astro';
 
 export async function getStaticPaths() {
   const entries = (await getCollection('canon')).sort((a, b) => a.data.canon_number - b.data.canon_number);
@@ -22,6 +25,8 @@ const { entry, prev, next } = Astro.props;
 const { Content } = await render(entry);
 
 const canonicalURL = `https://776f6c6e6f.org/canon/${entry.id}/`;
+// hreflang pl tylko gdy istnieje polska wersja (wzajemnosc)
+const hasPl = (await getCollection('canon_pl')).some((e) => e.id === entry.id);
 ---
 
 <!DOCTYPE html>
@@ -41,6 +46,7 @@ const canonicalURL = `https://776f6c6e6f.org/canon/${entry.id}/`;
     <meta property="og:site_name" content="776F6C6E6F" />
     <link rel="canonical" href={canonicalURL} />
     <link rel="alternate" hreflang="en" href={canonicalURL} />
+    {hasPl && <link rel="alternate" hreflang="pl" href={`https://776f6c6e6f.org/pl/canon/${entry.id}/`} />}
     <link rel="alternate" hreflang="x-default" href={canonicalURL} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -58,6 +64,7 @@ const canonicalURL = `https://776f6c6e6f.org/canon/${entry.id}/`;
       },
       "position": entry.data.canon_number,
     })} />
+    <GA4 />
   </head>
   <body>
     <div class="interference" aria-hidden="true"></div>
@@ -137,12 +144,15 @@ const canonicalURL = `https://776f6c6e6f.org/canon/${entry.id}/`;
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | <a href="/canon/">canon</a> | <a href="/">terminal</a></p>
+      <p>776F6C6E6F.ORG | <a href="/canon/">canon</a> | <a href="/">terminal</a> | <a href="/contact/">contact</a></p>
+    
+      <FraktalBadge />
     </footer>
 
     <CookieFortune lang="en" />
     <!-- Cloudflare Web Analytics -->
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e2734b31049c4ce1a24142ca1e40247e"}'></script>
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

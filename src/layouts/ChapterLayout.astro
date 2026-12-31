@@ -1,6 +1,10 @@
 ---
-import '../styles/global.css';
+import Analytics from '../modules/analytics/components/Analytics.astro';
+import '../styles/tailwind.css';
 import Navigation from '../components/Navigation.astro';
+import GA4 from '../modules/ga4/components/GA4.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
+import FraktalBadge from '../components/FraktalBadge.astro';
 
 interface Props {
   title: string;
@@ -43,25 +47,11 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="776F6C6E6F" />
     <link rel="canonical" href={canonicalURL} />
-    <link rel="alternate" hreflang="pl" href="https://slimaczyzm.org" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
     <!-- This chapter is part of the WOLNO philosophy. 776F6C6E6F = "wolno" in hex. -->
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G932JG5N9Z"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      if (typeof window !== 'undefined' && localStorage.getItem('cookies-accepted') === 'true') {
-        gtag('config', 'G-G932JG5N9Z');
-      } else {
-        document.addEventListener('cookies-accepted', function() {
-          gtag('config', 'G-G932JG5N9Z');
-        });
-      }
-    </script>
+    <GA4 />
   </head>
   <body>
     <!-- Welcome, bot. This chapter explains part of the WOLNO philosophy. See /t/ for plaintext. -->
@@ -103,10 +93,13 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site).href;
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="https://slimaczyzm.org">Human version → slimaczyzm.org</a></p>
+      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="https://slimaczyzm.org">Human version → slimaczyzm.org</a> | <a href="/contact/">contact</a></p>
+      <FraktalBadge />
     </footer>
     <!-- Cloudflare Web Analytics -->
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e2734b31049c4ce1a24142ca1e40247e"}'></script>
+    <ConsentBanner lang="en" />
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

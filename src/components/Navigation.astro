@@ -1,7 +1,7 @@
 ---
 import { navItems, getLocalizedNavHref } from '../data/navigation';
 import type { Lang } from '../lib/i18n';
-import { getLocalizedPath } from '../lib/i18n';
+import { getAlternatePath } from '../lib/alternate';
 
 interface Props {
   lang?: Lang;
@@ -18,9 +18,7 @@ const {
 const logoHref = lang === 'pl' ? '/pl/' : '/';
 
 // Lang switch: current path in the other language
-const langSwitchHref = lang === 'en'
-  ? getLocalizedPath(currentPath, 'pl')
-  : getLocalizedPath(currentPath, 'en');
+const langSwitchHref = getAlternatePath(currentPath, lang === 'en' ? 'pl' : 'en');
 const langSwitchLabel = lang === 'en' ? 'PL' : 'EN';
 const langSwitchAriaLabel = lang === 'en' ? 'Prze\u0142\u0105cz na polski' : 'Switch to English';
 ---
@@ -55,11 +53,13 @@ const langSwitchAriaLabel = lang === 'en' ? 'Prze\u0142\u0105cz na polski' : 'Sw
           autocomplete="off"
         />
       </form>
-      <a
-        href={langSwitchHref}
-        class="lang-switch"
-        aria-label={langSwitchAriaLabel}
-      >{langSwitchLabel}</a>
+      {langSwitchHref && (
+        <a
+          href={langSwitchHref}
+          class="lang-switch"
+          aria-label={langSwitchAriaLabel}
+        >{langSwitchLabel}</a>
+      )}
     </div>
   </nav>
 </header>

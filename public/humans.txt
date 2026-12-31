@@ -3,7 +3,6 @@ Creator: lmxmxs (Limax Maximus)
 Site: https://776f6c6e6f.org
 Contact: wolno [at] 776f6c6e6f.org
 Mastodon: @776f6c6e6f@mastodon.social
-Bluesky: @776f6c6e6f.bsky.social
 GitHub: github.com/lmxmxs/776f6c6e6f
 
 /* SITE */

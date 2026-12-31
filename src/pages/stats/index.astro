@@ -1,5 +1,6 @@
 ---
-import '../../styles/global.css';
+import Analytics from '../../modules/analytics/components/Analytics.astro';
+import '../../styles/tailwind.css';
 ---
 
 <!DOCTYPE html>
@@ -35,6 +36,7 @@ import '../../styles/global.css';
         <button id="clear-stats" class="clear-btn">$ rm -rf _wln_events</button>
       </div>
     </main>
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

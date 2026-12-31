@@ -1,7 +1,11 @@
 ---
-import '../../styles/global.css';
+import Analytics from '../../modules/analytics/components/Analytics.astro';
+import FraktalBadge from '../../components/FraktalBadge.astro';
+import '../../styles/tailwind.css';
 import CookieFortune from '../../components/CookieFortune.astro';
 import Navigation from '../../components/Navigation.astro';
+import AsciiBlock from '../../components/AsciiBlock.astro';
+import GA4 from '../../modules/ga4/components/GA4.astro';
 ---
 
 <!DOCTYPE html>
@@ -34,6 +38,7 @@ import Navigation from '../../components/Navigation.astro';
       ]
     }
     </script>
+    <GA4 />
   </head>
   <body>
     <div class="interference"></div>
@@ -44,6 +49,7 @@ import Navigation from '../../components/Navigation.astro';
       <div class="container homepage">
 
         <section class="hero">
+          <AsciiBlock />
           <pre class="ascii-hex">37 37 36 46 36 43 36 45 36 46</pre>
           <h1 class="hero-title">wolno</h1>
           <p class="hero-sub">/ˈvɔl.nɔ/ — polskie słowo o podwójnym znaczeniu</p>
@@ -126,10 +132,13 @@ import Navigation from '../../components/Navigation.astro';
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | LMXMXS JEST ONLINE | <a href="/pl/donate/">$ wsparcie</a> | <a href="https://slimaczyzm.org">slimaczyzm.org</a></p>
+      <p>776F6C6E6F.ORG | LMXMXS JEST ONLINE | <a href="/pl/donate/">$ wsparcie</a> | <a href="https://slimaczyzm.org">slimaczyzm.org</a> | <a href="/contact/">kontakt</a></p>
+    
+      <FraktalBadge />
     </footer>
 
     <CookieFortune lang="pl" />
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

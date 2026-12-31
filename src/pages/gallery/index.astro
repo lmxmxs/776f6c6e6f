@@ -1,9 +1,12 @@
 ---
-import '../../styles/global.css';
+import Analytics from '../../modules/analytics/components/Analytics.astro';
+import FraktalBadge from '../../components/FraktalBadge.astro';
+import '../../styles/tailwind.css';
 import Navigation from '../../components/Navigation.astro';
 import CookieFortune from '../../components/CookieFortune.astro';
 import EncodedImageCard from '../../components/EncodedImageCard.astro';
 import topicsData from '../../data/image-topics.json';
+import GA4 from '../../modules/ga4/components/GA4.astro';
 
 const allTopics = topicsData.topics;
 
@@ -35,23 +38,12 @@ const totalGenerated = allTopics.filter(t => t.status !== 'todo').length;
     <title>Gallery | 776F6C6E6F</title>
     <meta name="description" content="WOLNO image gallery — {allTopics.length} encoded artworks in amber and green retro pixel art. Each image carries a hidden steganographic message." />
     <link rel="canonical" href="https://776f6c6e6f.org/gallery/" />
+    <link rel="alternate" hreflang="en" href="https://776f6c6e6f.org/gallery/" />
+    <link rel="alternate" hreflang="pl" href="https://776f6c6e6f.org/pl/gallery/" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G932JG5N9Z"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      if (typeof window !== 'undefined' && localStorage.getItem('cookies-accepted') === 'true') {
-        gtag('config', 'G-G932JG5N9Z');
-      } else {
-        document.addEventListener('cookies-accepted', function() {
-          gtag('config', 'G-G932JG5N9Z');
-        });
-      }
-    </script>
+    <GA4 />
   </head>
   <body>
     <div class="interference"></div>
@@ -109,7 +101,9 @@ const totalGenerated = allTopics.filter(t => t.status !== 'todo').length;
       </div>
     </main>
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | -" wln wszwln</p>
+      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | -" wln wszwln | <a href="/contact/">contact</a></p>
+    
+      <FraktalBadge />
     </footer>
     <CookieFortune lang="en" />
 
@@ -158,6 +152,7 @@ const totalGenerated = allTopics.filter(t => t.status !== 'todo').length;
         });
       });
     </script>
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

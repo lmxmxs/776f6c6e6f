@@ -1,4 +1,5 @@
 ---
+import Analytics from '../../modules/analytics/components/Analytics.astro';
 /**
  * /ontology/ — Formal ontology of WOLNO concepts
  * Machine-readable, no Layout wrapper. Pairs with /x/ for structured data.
@@ -141,7 +142,7 @@ const ontologyXml = `<?xml version="1.0" encoding="UTF-8"?>
       a { color: #00ff41; }
       .nav { margin-bottom: 2rem; font-size: 0.85rem; }
       .nav a { margin-right: 1rem; }
-      .footer { margin-top: 2rem; color: rgba(0,255,65,0.3); }
+      .footer { margin-top: 2rem; color: rgba(0,255,65,0.55); }
     </style>
   </head>
   <body>
@@ -176,5 +177,6 @@ const ontologyXml = `<?xml version="1.0" encoding="UTF-8"?>
       <a href="/llm/">llm manifest</a> |
       <a href="/.well-known/llms.txt">/.well-known/llms.txt</a>
     </p>
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>

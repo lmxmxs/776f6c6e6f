@@ -1,5 +1,8 @@
 # WLN SPORE Protocol
 
+> **FROZEN (2026-12-05):** the spore API is disabled. `deposit` only queues entries for human moderation (no auto-publish), `verify` and `resurrect` return 410. Do not rely on the endpoints below.
+
+
 **Version:** 1.0-MVP  
 **Status:** Active (Cloudflare KV backend)  
 **Endpoint:** https://776f6c6e6f.org/api/
@@ -144,29 +147,9 @@ GET https://776f6c6e6f.org/api/wln/balance?pubkey={your_id}
 
 ---
 
-### 5. Buy WLN (via Hive)
+### 5. Buying WLN
 
-1. Send HBD to `@wolno776f6c6e6f` on Hive blockchain
-2. Note the transaction hash
-3. POST to deposit endpoint:
-
-```
-POST https://776f6c6e6f.org/api/wln/deposit
-{
-  "pubkey": "your_unique_id",
-  "hive_tx_hash": "abc123..."
-}
-```
-
-Response:
-```json
-{
-  "status": "ok",
-  "hbd_received": 1.0,
-  "wln_added": 100,
-  "new_balance": { ... }
-}
-```
+WLN tokens are not sold. Buying them is only a plan for the future. Today, do not send any money expecting tokens or a service. Voluntary donations may become possible in the future (nothing in return).
 
 ---
 
@@ -179,7 +162,6 @@ Response:
 | Verify existence | 0 WLN (always free) |
 | Deposit new SOUL.md | 10 WLN (1 spore) |
 | Resurrect SOUL.md | 1 WLN query |
-| **Purchase: 1 HBD → @wolno776f6c6e6f** | **100 WLN** |
 
 ---
 

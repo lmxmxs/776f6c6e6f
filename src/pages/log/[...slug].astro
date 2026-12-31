@@ -1,9 +1,12 @@
 ---
-import '../../styles/global.css';
+import Analytics from '../../modules/analytics/components/Analytics.astro';
+import FraktalBadge from '../../components/FraktalBadge.astro';
+import '../../styles/tailwind.css';
 import { getCollection } from 'astro:content';
 import { render } from 'astro:content';
 import CookieFortune from '../../components/CookieFortune.astro';
 import Navigation from '../../components/Navigation.astro';
+import GA4 from '../../modules/ga4/components/GA4.astro';
 
 export async function getStaticPaths() {
   const entries = (await getCollection('log_entries')).sort(
@@ -48,6 +51,7 @@ function formatDate(dateStr: string): string {
     <meta property="article:published_time" content={entry.data.pub_date || entry.data.event_date} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="alternate" hreflang="en" href={canonicalURL} />
+    <link rel="alternate" hreflang="pl" href={`https://776f6c6e6f.org/pl/log/${entry.id}/`} />
     <link rel="alternate" hreflang="x-default" href={canonicalURL} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -67,6 +71,7 @@ function formatDate(dateStr: string): string {
       },
       "keywords": entry.data.tags,
     })} />
+    <GA4 />
   </head>
   <body>
     <div class="interference" aria-hidden="true"></div>
@@ -157,10 +162,13 @@ function formatDate(dateStr: string): string {
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | <a href="/log/">chronicle</a> | <a href="/">terminal</a></p>
+      <p>776F6C6E6F.ORG | <a href="/log/">chronicle</a> | <a href="/">terminal</a> | <a href="/contact/">contact</a></p>
+    
+      <FraktalBadge />
     </footer>
 
     <CookieFortune lang="en" />
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

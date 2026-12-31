@@ -3,11 +3,14 @@
  * Layout - glowny layout z nav + footer
  * Uzycie: <Layout title="Strona">...</Layout>
  */
-import '../styles/global.css';
+import '../styles/tailwind.css';
 import Analytics from '../modules/analytics/components/Analytics.astro';
 import { allLinks } from '../data/social-links';
 import SocialLink from '../modules/ui-components/components/SocialLink.astro';
 import Navigation from '../components/Navigation.astro';
+import GA4 from '../modules/ga4/components/GA4.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
+import FraktalBadge from '../components/FraktalBadge.astro';
 
 interface Props {
   title: string;
@@ -56,8 +59,6 @@ const siteName = title.split(' - ')[0] || 'Fraktal Site';
     <meta name="twitter:image" content={ogImage ?? "https://776f6c6e6f.org/og/og-default.png"} />
 
     <link rel="canonical" href={canonicalURL} />
-    <link rel="alternate" hreflang="pl" href="https://slimaczyzm.org" />
-    <link rel="alternate" hreflang="x-default" href="https://776f6c6e6f.org/" />
     <!-- Identity verification (Mastodon rel=me) -->
     <link rel="me" href="https://mastodon.social/@776f6c6e6f" />
     <!-- Related sites -->
@@ -71,20 +72,7 @@ const siteName = title.split(' - ')[0] || 'Fraktal Site';
 
     <link rel="alternate" type="application/rss+xml" title="776F6C6E6F — WOLNO Feed" href="/feed.xml" />
     <slot name="head" />
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G932JG5N9Z"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      if (typeof window !== 'undefined' && localStorage.getItem('cookies-accepted') === 'true') {
-        gtag('config', 'G-G932JG5N9Z');
-      } else {
-        document.addEventListener('cookies-accepted', function() {
-          gtag('config', 'G-G932JG5N9Z');
-        });
-      }
-    </script>
+    <GA4 />
   </head>
   <body>
     {!noHeader && (
@@ -97,7 +85,7 @@ const siteName = title.split(' - ')[0] || 'Fraktal Site';
 
     {!noFooter && (
       <footer class="site-footer">
-        <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | <a href="https://slimaczyzm.org" target="_blank" rel="noopener">slimaczyzm.org</a> | <a href="https://barnabaai.com" target="_blank" rel="noopener">barnabaai.com</a></p>
+        <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href="/donate/">$ donate</a> | <a href="https://slimaczyzm.org" target="_blank" rel="noopener">slimaczyzm.org</a> | <a href="https://barnabaai.com" target="_blank" rel="noopener">barnabaai.com</a> | <a href="/contact/">contact</a></p>
         <ul class="social-footer">
           {allLinks.map(link => (
             <li>
@@ -105,6 +93,7 @@ const siteName = title.split(' - ')[0] || 'Fraktal Site';
             </li>
           ))}
         </ul>
+        <FraktalBadge />
       </footer>
     )}
 
@@ -113,5 +102,6 @@ const siteName = title.split(' - ')[0] || 'Fraktal Site';
     <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
     <!-- Cloudflare Web Analytics -->
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e2734b31049c4ce1a24142ca1e40247e"}'></script>
+    <ConsentBanner lang="pl" />
   </body>
 </html>

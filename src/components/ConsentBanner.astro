@@ -1,0 +1,114 @@
+---
+/**
+ * ConsentBanner - samodzielny baner zgody na cookies (bez Tailwinda i tokenow strony).
+ * Kontrakt z modulem GA4 (shared/modules/ga4):
+ *   localStorage 'cookie-consent' = JSON {"analytics":true|false}
+ *   window event 'fraktal:consent' z detail {analytics:boolean}
+ * Jedyny baner strony. Wstaw raz tuz przed </body>: <ConsentBanner lang="pl|en" />
+ * 'cookies-accepted'='true' (tylko po zgodzie) wlacza lokalny dziennik odslon.
+ */
+interface Props {
+  lang?: string;
+}
+const { lang = 'en' } = Astro.props;
+const t = lang === 'pl'
+  ? {
+      label: 'Zgoda na ciasteczka',
+      text: 'Liczymy ruch na stronie. Bez Twojej zgody: pomiar bez ciasteczek (anonimowe liczniki i sygnały Google Analytics 4 w trybie Consent Mode). Po zgodzie: także ciasteczka analityczne.',
+      cookies: 'Ciasteczka', privacy: 'Prywatność', yes: 'Zgadzam się', no: 'Nie zgadzam się',
+      cookiesHref: '/pl/cookies/', privacyHref: '/pl/privacy/',
+    }
+  : {
+      label: 'Cookie consent',
+      text: 'We count visits to this site. Without your consent: measurement without cookies (anonymous counters and Google Analytics 4 Consent Mode signals). With your consent: analytics cookies as well.',
+      cookies: 'Cookies', privacy: 'Privacy', yes: 'Accept', no: 'Decline',
+      cookiesHref: '/cookies/', privacyHref: '/privacy/',
+    };
+---
+
+<div id="consent-banner" class="fcb" role="dialog" aria-label={t.label} aria-live="polite" lang={lang} data-pagefind-ignore hidden>
+  <p class="fcb__text">
+    {t.text}
+    <a class="fcb__link" href={t.cookiesHref}>{t.cookies}</a> · <a class="fcb__link" href={t.privacyHref}>{t.privacy}</a>
+  </p>
+  <div class="fcb__actions">
+    <button type="button" class="fcb__btn" data-consent="yes">{t.yes}</button>
+    <button type="button" class="fcb__btn" data-consent="no">{t.no}</button>
+  </div>
+</div>
+
+<style is:global>
+  .fcb {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    width: min(640px, calc(100vw - 32px));
+    box-sizing: border-box;
+    z-index: 2147483000;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    background: #1a1a1a;
+    color: #f5f5f5;
+    border: 1px solid #3a3a3a;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+    font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  .fcb[hidden] { display: none; }
+  .fcb__text { margin: 0; flex: 1 1 auto; }
+  .fcb__link { color: #9ecbff; text-decoration: underline; }
+  .fcb__link:hover { color: #c7e0ff; }
+  .fcb__actions { display: flex; gap: 8px; flex: 0 0 auto; }
+  .fcb__btn {
+    appearance: none;
+    cursor: pointer;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    background: transparent;
+    color: #f5f5f5;
+    border: 1px solid #aaa;
+    white-space: nowrap;
+  }
+  .fcb__btn:hover { background: #2a2a2a; }
+  .fcb__btn:focus-visible,
+  .fcb__link:focus-visible {
+    outline: 3px solid #ffbf47;
+    outline-offset: 2px;
+  }
+  @media (max-width: 560px) {
+    .fcb { flex-direction: column; align-items: stretch; gap: 12px; }
+    .fcb__actions { flex-direction: column; width: 100%; }
+    .fcb__btn { width: 100%; }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var KEY = 'cookie-consent';
+    var el = document.getElementById('consent-banner');
+    if (!el) return;
+    var stored = null;
+    try { stored = window.localStorage.getItem(KEY); } catch (e) {}
+    if (stored === null) el.hidden = false;
+
+    function decide(yes) {
+      try { window.localStorage.setItem(KEY, JSON.stringify({ analytics: yes })); } catch (e) {}
+      try {
+        if (yes) window.localStorage.setItem('cookies-accepted', 'true');
+        else window.localStorage.removeItem('cookies-accepted');
+      } catch (e) {}
+      el.hidden = true;
+      window.dispatchEvent(new CustomEvent('fraktal:consent', { detail: { analytics: yes } }));
+    }
+    el.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-consent]') : null;
+      if (!b) return;
+      decide(b.getAttribute('data-consent') === 'yes');
+    });
+  })();
+</script>

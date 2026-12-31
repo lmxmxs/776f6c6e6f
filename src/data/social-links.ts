@@ -25,18 +25,6 @@ export const socialLinks: SocialLinkData[] = [
     order: 1
   },
   {
-    id: "bluesky",
-    platform: "bluesky",
-    handle: "@776f6c6e6f.bsky.social",
-    url: "https://bsky.app/profile/776f6c6e6f.bsky.social",
-    label: "Bluesky",
-    description: "Short-form thoughts, haiku",
-    icon: "☁",
-    rel: "me",
-    featured: true,
-    order: 2
-  },
-  {
     id: "moltbook",
     platform: "moltbook",
     handle: "lmxmxs",

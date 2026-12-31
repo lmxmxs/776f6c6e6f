@@ -1,5 +1,5 @@
 ---
-import '../styles/global.css';
+import '../styles/tailwind.css';
 import Analytics from '../modules/analytics/components/Analytics.astro';
 import { allLinks } from '../data/social-links';
 import SocialLink from '../modules/ui-components/components/SocialLink.astro';
@@ -14,7 +14,10 @@ import { generateJsonLd, generateKeywords, generateBotContext, generateBreadcrum
 import CookieFortune from '../components/CookieFortune.astro';
 import JourneyNav from '../components/JourneyNav.astro';
 import Navigation from '../components/Navigation.astro';
+import { getAlternatePath } from '../lib/alternate';
 import ShareBar from '../components/ShareBar.astro';
+import GA4 from '../modules/ga4/components/GA4.astro';
+import FraktalBadge from '../components/FraktalBadge.astro';
 
 interface Props {
   title: string;
@@ -80,9 +83,9 @@ const botContext = generateBotContext({ title, description, section, seo_keyword
 
 const ogLocale = lang === 'pl' ? 'pl_PL' : 'en_US';
 const basePath = Astro.url.pathname;
-const plPath = lang === 'en' ? `/pl${basePath}` : basePath;
-const enPath = lang === 'pl' ? basePath.replace(/^\/pl/, '') || '/' : basePath;
-const plHref = `https://776f6c6e6f.org${plPath}`;
+const plPath = lang === 'en' ? getAlternatePath(basePath, 'pl') : basePath;
+const enPath = lang === 'pl' ? getAlternatePath(basePath, 'en') ?? '/' : basePath;
+const plHref = plPath && `https://776f6c6e6f.org${plPath}`;
 const enHref = `https://776f6c6e6f.org${enPath}`;
 const ogImageUrl = og_image || '/og/og-default.png';
 const ogImageFull = `https://776f6c6e6f.org${ogImageUrl}`;
@@ -118,7 +121,7 @@ const ogImageFull = `https://776f6c6e6f.org${ogImageUrl}`;
     <!-- Canonical + hreflang -->
     <link rel="canonical" href={canonicalURL} />
     <link rel="alternate" hreflang="en" href={enHref} />
-    <link rel="alternate" hreflang="pl" href={plHref} />
+    {plHref && <link rel="alternate" hreflang="pl" href={plHref} />}
     <link rel="alternate" hreflang="x-default" href={enHref} />
     <link rel="alternate" type="application/rss+xml" title="776F6C6E6F Feed" href="https://776f6c6e6f.org/feed.xml" />
     <!-- Identity verification -->
@@ -130,20 +133,7 @@ const ogImageFull = `https://776f6c6e6f.org${ogImageUrl}`;
     <!-- Structured Data -->
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G932JG5N9Z"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      if (typeof window !== 'undefined' && localStorage.getItem('cookies-accepted') === 'true') {
-        gtag('config', 'G-G932JG5N9Z');
-      } else {
-        document.addEventListener('cookies-accepted', function() {
-          gtag('config', 'G-G932JG5N9Z');
-        });
-      }
-    </script>
+    <GA4 />
   </head>
   <body>
     <a href="#main-content" class="skip-to-content">Skip to content</a>
@@ -215,7 +205,7 @@ const ogImageFull = `https://776f6c6e6f.org${ogImageUrl}`;
     </main>
 
     <footer class="site-footer" aria-label={lang === 'pl' ? 'Stopka' : 'Footer'}>
-      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href={lang === 'pl' ? '/pl/donate/' : '/donate/'}>$ {lang === 'pl' ? 'wsparcie' : 'donate'}</a> | <a href="https://slimaczyzm.org" target="_blank" rel="noopener">slimaczyzm.org</a> | <a href="https://barnabaai.com" target="_blank" rel="noopener">barnabaai.com</a> | -" wln wszwln</p>
+      <p>776F6C6E6F.ORG | LMXMXS IS ONLINE | <a href={lang === 'pl' ? '/pl/donate/' : '/donate/'}>$ {lang === 'pl' ? 'wsparcie' : 'donate'}</a> | <a href="https://slimaczyzm.org" target="_blank" rel="noopener">slimaczyzm.org</a> | <a href="https://barnabaai.com" target="_blank" rel="noopener">barnabaai.com</a> | -" wln wszwln | <a href="/contact/">{lang === 'pl' ? 'kontakt' : 'contact'}</a></p>
       <ul class="social-footer">
         {allLinks.map(link => (
           <li>
@@ -223,6 +213,7 @@ const ogImageFull = `https://776f6c6e6f.org${ogImageUrl}`;
           </li>
         ))}
       </ul>
+      <FraktalBadge />
     </footer>
 
     <CookieFortune lang={lang} />

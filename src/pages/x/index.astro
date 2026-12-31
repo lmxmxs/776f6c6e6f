@@ -1,4 +1,5 @@
 ---
+import Analytics from '../../modules/analytics/components/Analytics.astro';
 /**
  * /x/ — XML/JSON-LD structured data version
  * Machine-parseable, no rendering needed
@@ -127,10 +128,11 @@ ${rozdzialy.map(r => `    <chapter order="${r.data.order}" code="${r.data.chapte
     <h2>## MicroXML (WLN Protocol)</h2>
     <pre>{microXml}</pre>
 
-    <p style="margin-top: 2rem; color: rgba(0,255,65,0.3);">
+    <p style="margin-top: 2rem; color: rgba(0,255,65,0.55);">
       See also: <a href="/.well-known/llms.txt">/.well-known/llms.txt</a> |
       <a href="/t/">plaintext version</a> |
       <a href="https://slimaczyzm.org">slimaczyzm.org (humans)</a>
     </p>
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>

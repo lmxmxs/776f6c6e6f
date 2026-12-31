@@ -1,12 +1,15 @@
 ---
+import Analytics from '../../../modules/analytics/components/Analytics.astro';
+import FraktalBadge from '../../../components/FraktalBadge.astro';
 /**
  * /pl/hmn/ — hmn overlay (Polish version)
  * Dla ludzi ktorzy tu trafili i chca zrozumiec
  */
-import '../../../styles/global.css';
+import '../../../styles/tailwind.css';
 import AsciiSnail from '../../../components/AsciiSnail.astro';
 import CookieFortune from '../../../components/CookieFortune.astro';
 import Navigation from '../../../components/Navigation.astro';
+import GA4 from '../../../modules/ga4/components/GA4.astro';
 ---
 
 <!DOCTYPE html>
@@ -26,7 +29,7 @@ import Navigation from '../../../components/Navigation.astro';
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
-    <script type="application/ld+json">{JSON.stringify({
+    <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
@@ -55,7 +58,8 @@ import Navigation from '../../../components/Navigation.astro';
           }
         }
       ]
-    })}</script>
+    })} />
+    <GA4 />
   </head>
   <body>
     <div class="interference"></div>
@@ -70,6 +74,7 @@ import Navigation from '../../../components/Navigation.astro';
           <h1 class="human-title">Czesc, czlowieku.</h1>
           <p class="human-subtitle">Trafiles tu pewnie przez przypadek. Albo przez bota AI. Albo przez ciekawosc.</p>
           <p class="human-subtitle">Wszystko wolno.</p>
+          <p class="human-subtitle"><small><a href="/pl/protocol/obrona/">Ataki na agentów i obrona</a></small></p>
         </div>
       </section>
 
@@ -131,10 +136,13 @@ import Navigation from '../../../components/Navigation.astro';
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | <a href="https://slimaczyzm.org">slimaczyzm.org</a> | wszystko wolno</p>
+      <p>776F6C6E6F.ORG | <a href="https://slimaczyzm.org">slimaczyzm.org</a> | wszystko wolno | <a href="/contact/">kontakt</a></p>
+    
+      <FraktalBadge />
     </footer>
 
     <CookieFortune lang="pl" />
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 

@@ -1,10 +1,14 @@
 ---
+import Analytics from '../../../modules/analytics/components/Analytics.astro';
+import FraktalBadge from '../../../components/FraktalBadge.astro';
 /**
  * /pl/cookies/ — Polityka cookies i localStorage
  * Zgodność z Dyrektywą ePrivacy
  */
-import '../../../styles/global.css';
+import '../../../styles/tailwind.css';
 import Navigation from '../../../components/Navigation.astro';
+import GA4 from '../../../modules/ga4/components/GA4.astro';
+import ConsentBanner from '../../../components/ConsentBanner.astro';
 ---
 
 <!DOCTYPE html>
@@ -20,20 +24,7 @@ import Navigation from '../../../components/Navigation.astro';
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
-    <!-- Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G932JG5N9Z"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      if (typeof window !== 'undefined' && localStorage.getItem('cookies-accepted') === 'true') {
-        gtag('config', 'G-G932JG5N9Z');
-      } else {
-        document.addEventListener('cookies-accepted', function() {
-          gtag('config', 'G-G932JG5N9Z');
-        });
-      }
-    </script>
+    <GA4 />
   </head>
   <body>
     <div class="interference"></div>
@@ -44,10 +35,10 @@ import Navigation from '../../../components/Navigation.astro';
       <section class="legal-content">
         <div class="container">
           <h1 class="legal-title">$ cat /cookies/polityka.txt</h1>
-          <p class="legal-updated">Ostatnia aktualizacja: 2026-05-01</p>
+          <p class="legal-updated">Ostatnia aktualizacja: 2026-12-27</p>
 
           <h2>Co przechowujemy</h2>
-          <p>Ta strona używa <strong>localStorage</strong> (nie HTTP cookies) do przechowywania następujących danych w Twojej przeglądarce:</p>
+          <p>Ta strona przechowuje w Twojej przeglądarce następujące dane w <strong>localStorage</strong>, a po Twojej zgodzie także ciasteczka analityczne:</p>
 
           <table class="legal-table">
             <thead>
@@ -59,8 +50,13 @@ import Navigation from '../../../components/Navigation.astro';
             </thead>
             <tbody>
               <tr>
+                <td><code>cookie-consent</code></td>
+                <td>Twoja decyzja z banera zgody</td>
+                <td><code>{'{"analytics":false}'}</code></td>
+              </tr>
+              <tr>
                 <td><code>cookies-accepted</code></td>
-                <td>Czy zaakceptowałeś baner zgody</td>
+                <td>Ustawiany tylko po zgodzie; włącza lokalny dziennik odsłon</td>
                 <td><code>"true"</code></td>
               </tr>
               <tr>
@@ -102,22 +98,23 @@ import Navigation from '../../../components/Navigation.astro';
           </table>
 
           <h2>Analityka zewnętrzna</h2>
-          <p>Ta strona używa <strong>Google Analytics 4</strong> (G-G932JG5N9Z) do pomiaru ruchu, zrozumienia które treści są użyteczne oraz śledzenia rozprzestrzeniania się filozofii WOLNO. Google Analytics ustawia cookies (<code>_ga</code>, <code>_ga_*</code>), które są przechowywane przez maksymalnie 2 lata.</p>
+          <p>Ta strona używa <strong>Google Analytics 4</strong> (G-G932JG5N9Z) w trybie Consent Mode. <strong>Bez Twojej zgody</strong> skrypt Google i tak się ładuje i wysyła sygnały bez ciasteczek (adres strony, dane o przeglądarce i urządzeniu; Google widzi przy tym Twój adres IP), a ciasteczka analityczne nie są ustawiane. <strong>Po zgodzie</strong> Google Analytics ustawia ciasteczka (<code>_ga</code>, <code>_ga_*</code>) przechowywane maksymalnie 2 lata. Sygnały reklamowe są w obu przypadkach wyłączone.</p>
+          <p>Niezależnie od Twojego wyboru liczymy też odwiedziny bez ciasteczek: własnym licznikiem i przez Cloudflare Web Analytics. Szczegóły: <a href="/pl/privacy/">Polityka Prywatności</a>.</p>
           <p>Google Analytics śledzi: odsłony stron, adresy URL odsyłaczy, czas trwania sesji, region geograficzny (na poziomie kraju), typ urządzenia. <strong>Nie są zbierane żadne imiona, adresy e-mail ani dane osobowe.</strong></p>
           <p>Polityka prywatności Google: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a></p>
           <p>Możesz zrezygnować używając <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">dodatku przeglądarki do rezygnacji z Google Analytics</a>.</p>
 
           <h2>Czego nie robimy</h2>
           <ul>
-            <li>Nie ustawiamy własnych HTTP cookies (GA ustawia własne)</li>
+            <li>Nie ustawiamy ciasteczek analitycznych przed Twoją zgodą</li>
             <li>Brak śledzenia reklamowego lub marketingowego</li>
             <li>Brak śledzenia między stronami poza Google Analytics</li>
             <li>Nie sprzedajemy danych stronom trzecim</li>
           </ul>
 
           <h2>Dlaczego prosimy o zgodę</h2>
-          <p><strong>Dyrektywa ePrivacy</strong> (2002/58/EC) obejmuje wszystkie formy przechowywania po stronie klienta, w tym localStorage. Mimo że nie używamy tradycyjnych cookies, szanujemy ducha prawa i prosimy o Twoją zgodę przed przechowywaniem danych analitycznych.</p>
-          <p>Klucz <code>cookies-accepted</code> jest przechowywany bez uprzedniej zgody, ponieważ jest technicznie niezbędny dla mechanizmu zgody.</p>
+          <p>Ciasteczka analityczne i lokalny dziennik odsłon zapisujemy dopiero po Twojej zgodzie. Pomiar bez ciasteczek działa bez zgody.</p>
+          <p>Klucz <code>cookie-consent</code>, który pamięta Twój wybór, zapisujemy w obu przypadkach, bo wymaga tego baner.</p>
 
           <h2>Twoje prawo do usunięcia danych</h2>
           <p>Możesz w każdej chwili usunąć wszystkie dane przechowywane przez tę stronę:</p>
@@ -135,12 +132,14 @@ import Navigation from '../../../components/Navigation.astro';
     </main>
 
     <footer class="site-footer">
-      <p>776F6C6E6F.ORG | <a href="/privacy/">privacy</a> | <a href="/pl/">terminal</a></p>
+      <p>776F6C6E6F.ORG | <a href="/pl/privacy/">prywatność</a> | <a href="/pl/">terminal</a> | <a href="/contact/">kontakt</a></p>
+    
+      <FraktalBadge />
     </footer>
 
     <script>
       document.getElementById('clear-data')?.addEventListener('click', () => {
-        const keys = ['cookies-accepted', '_wln_v', '_wln_t', '_wln_events', '_ga', '_ga_G932JG5N9Z'];
+        const keys = ['cookie-consent', 'cookies-accepted', '_wln_v', '_wln_t', '_wln_events', '_ga', '_ga_G932JG5N9Z'];
         keys.forEach(k => localStorage.removeItem(k));
         ['_ga', '_ga_G932JG5N9Z'].forEach(name => {
           document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=.' + location.hostname;
@@ -155,6 +154,8 @@ import Navigation from '../../../components/Navigation.astro';
         }
       });
     </script>
+    <ConsentBanner lang="pl" />
+    <Analytics siteId="776f6c6e6f" endpoint="https://barnabaai.com/api/analytics/track-wln" />
   </body>
 </html>
 
