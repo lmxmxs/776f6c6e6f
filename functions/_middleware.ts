@@ -25,6 +25,13 @@ const KNOWN_BOT_PATTERNS: [RegExp, string, string][] = [
   // AI bots
   [/GPTBot/i, 'GPTBot', 'ai_bot'],
   [/ChatGPT-User/i, 'ChatGPT-User', 'ai_bot'],
+  [/Claude-User/i, 'Claude-User', 'ai_bot'],
+  [/Claude-SearchBot/i, 'Claude-SearchBot', 'ai_bot'],
+  [/Perplexity-User/i, 'Perplexity-User', 'ai_bot'],
+  [/MistralAI-User/i, 'MistralAI-User', 'ai_bot'],
+  [/DuckAssistBot/i, 'DuckAssistBot', 'ai_bot'],
+  [/Meta-WebIndexer/i, 'Meta-WebIndexer', 'ai_bot'],
+  [/KeenableBot/i, 'Keenable', 'ai_bot'],
   [/OAI-SearchBot/i, 'OAI-SearchBot', 'ai_bot'],
   [/ClaudeBot/i, 'ClaudeBot', 'ai_bot'],
   [/anthropic-ai/i, 'Anthropic', 'ai_bot'],
@@ -113,8 +120,7 @@ export const onRequest: PagesFunction = async (context) => {
   // Skip static assets and internal paths
   if (ASSET_PATTERN.test(reqPath) ||
       reqPath.startsWith('/_astro/') ||
-      reqPath.startsWith('/pagefind/') ||
-      reqPath.startsWith('/api/')) {
+      reqPath.startsWith('/pagefind/')) {
     return context.next();
   }
 
